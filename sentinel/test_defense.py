@@ -59,3 +59,16 @@ class T(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+
+
+class WorkflowPermissionsRegression(unittest.TestCase):
+    """Every workflow must declare a permissions block (job-level or top-level), and workflows that never push/release must be read-only."""
+    def test_all_workflows_declare_permissions_and_non_writers_are_read_only(self):
+        import re
+        d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.github', 'workflows')
+        for f in sorted(os.listdir(d)):
+            t = open(os.path.join(d, f)).read()
+            self.assertEqual(len(re.findall(r'(?m)^permissions:', t)), 1, f'{f}: needs exactly one top-level permissions block')
+            writes = re.search(r'git push|gh release|gh pr |contents: write', t)
+            if not writes:
+                self.assertIn('contents: read', t, f'{f}: does not write, so it must be read-only')

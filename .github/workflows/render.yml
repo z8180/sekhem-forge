@@ -4,6 +4,8 @@ on:
     inputs:
       spec: {description: "spec file in repo", default: "spec_ci.json"}
       resolution: {description: "empty=1080p | portrait-4k | portrait-8k (experimental)", default: ""}
+permissions:
+  contents: read
 jobs:
   render:
     runs-on: ubuntu-latest
