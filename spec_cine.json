@@ -1,0 +1,38 @@
+{
+ "name": "cine_ci",
+ "cine": true,
+ "cut_every": 2.2,
+ "lines": [
+  "ثانيتين بس.",
+  "ده الوقت اللي مخك بياخده، عشان يقرر.",
+  "يكمل؟ ولا يسيب؟",
+  "كل مرة تكمل، بتبني مسار أقوى.",
+  "والمسار ده، بيتحول لعادة.",
+  "العادة، مش إرادة.",
+  "انتباهك، سلاح. متدّهوش لأي حد.",
+  "ابدأ بخمس دقايق. وارجع بكرة."
+ ],
+ "keys": [
+  "ثانيتين",
+  "أقوى",
+  "عادة",
+  "سلاح",
+  "بكرة"
+ ],
+ "voice": "ar-EG-ShakirNeural",
+ "voice_style": "seg",
+ "gap": 0.3,
+ "bg": [
+  "assets/a1.mp4",
+  "assets/c1.mp4",
+  "assets/a2.mp4",
+  "assets/c2.mp4",
+  "assets/c3.mp4",
+  "assets/c4.mp4"
+ ],
+ "music": "assets/music.oga",
+ "credits": [
+  "Music: Deep Dark Ambient by Alex-Productions, CC BY 3.0",
+  "Backgrounds: AI-generated with Lightricks LTX-Video"
+ ]
+}
