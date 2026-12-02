@@ -1,0 +1,9 @@
+{
+  "client": "Zizo Vayx (internal self-assessment, own assets)",
+  "authorized_by": "Zizo Vayx, owner of all assets listed",
+  "authorization_note": "Owner's own assets. For a real client, replace with the client's written authorization reference and date.",
+  "date": "2026-12-02",
+  "web": ["https://z8180.github.io/sekhem-forge/"],
+  "repo_path": ".",
+  "questionnaire": "assessor/questionnaire.json"
+}

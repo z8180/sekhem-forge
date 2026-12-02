@@ -15,9 +15,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - name: Lint (ruff)
-        run: pip install ruff==0.8.4 && ruff check sentinel tools --select E9,F --no-cache
+        run: pip install ruff==0.8.4 && ruff check sentinel tools assessor --select E9,F --no-cache
       - name: Unit tests
-        run: python -m unittest discover -s sentinel -p 'test_*.py' -v && python -m unittest discover -s tools -p 'test_*.py' -v
+        run: python -m unittest discover -s sentinel -p 'test_*.py' -v && python -m unittest discover -s tools -p 'test_*.py' -v && python -m unittest discover -s assessor -p 'test_*.py' -v
       - name: Queue validation
         run: python tools/queuecheck.py
       - name: Install ffmpeg
