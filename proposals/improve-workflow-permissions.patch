@@ -1,0 +1,51 @@
+diff --git a/.github/workflows/blender.yml b/.github/workflows/blender.yml
+index de2d9bc..67a628c 100644
+--- a/.github/workflows/blender.yml
++++ b/.github/workflows/blender.yml
+@@ -12,6 +12,8 @@ on:
+       bversion: {default: "4.2.3", description: "4.2.3 or 5.3.0"}
+       asset_url: {default: "", description: "optional .blend asset to download"}
+       hdri_url: {default: "", description: "optional HDRI to download as env_1k.hdr"}
++permissions:
++  contents: read
+ jobs:
+   render:
+     runs-on: ubuntu-latest
+diff --git a/.github/workflows/render.yml b/.github/workflows/render.yml
+index 08c6e81..cceb42c 100644
+--- a/.github/workflows/render.yml
++++ b/.github/workflows/render.yml
+@@ -4,6 +4,8 @@ on:
+     inputs:
+       spec: {description: "spec file in repo", default: "spec_ci.json"}
+       resolution: {description: "empty=1080p | portrait-4k | portrait-8k (experimental)", default: ""}
++permissions:
++  contents: read
+ jobs:
+   render:
+     runs-on: ubuntu-latest
+diff --git a/.github/workflows/render_parallel.yml b/.github/workflows/render_parallel.yml
+index 9237947..144a950 100644
+--- a/.github/workflows/render_parallel.yml
++++ b/.github/workflows/render_parallel.yml
+@@ -5,6 +5,8 @@ on:
+       spec: {description: "spec file", default: "spec_cine.json"}
+       resolution: {description: "empty=1080p | portrait-4k | portrait-8k", default: "portrait-4k"}
+       chunks_per_job: {description: "5 s chunks per job", default: "4"}
++permissions:
++  contents: read
+ jobs:
+   prep:
+     runs-on: ubuntu-latest
+diff --git a/.github/workflows/tts_test.yml b/.github/workflows/tts_test.yml
+index eb8eb03..35227e9 100644
+--- a/.github/workflows/tts_test.yml
++++ b/.github/workflows/tts_test.yml
+@@ -1,5 +1,7 @@
+ name: tts-test
+ on: workflow_dispatch
++permissions:
++  contents: read
+ jobs:
+   t:
+     runs-on: ubuntu-latest
