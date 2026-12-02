@@ -1,0 +1,39 @@
+# Sekhem Forge Dispatcher - Design
+
+## Goal (set 2026-12-02 by Zizo)
+A system that runs on our own infrastructure at any time, autonomously:
+a scheduled pipeline - idea -> script -> shot list -> generation on free GPUs
+overnight -> auto assembly with voice and music -> a finished scene/episode
+ready for his review in the morning.
+
+HARD RULE: nothing is published, uploaded publicly, or sent to any client
+without Zizo's explicit approval. The pipeline ends at "ready for review".
+
+## Architecture
+1. PLANNER (GitHub Actions cron, CPU, free)
+   - Episode spec: story seed -> script beats -> shot list (markdown + JSON).
+   - Each shot: prompt, type (T2V/I2V/talking), reference frame, dialogue line, voice.
+2. DISPATCHER (Actions matrix)
+   - Fans shot jobs out to free GPU workers, respecting each provider's live limits:
+     - Kaggle: 2 concurrent GPU batch sessions, ~30 h/week (verified 2026-12-02).
+     - Colab free: T4, interactive, backup worker.
+     - Lightning AI: 50-80 free GPU h (signup currently disabled, retry).
+     - Modal: ~$30/mo credits if a signup test confirms no card.
+     - Upsampler web: daily free clips via browser worker.
+   - Uploads outputs to release assets / HF dataset as they land.
+3. VOICE (Actions CPU)
+   - edge-tts ar-EG voices per character (Salma=girl, Shakir=men) - commercially clear.
+   - His cloned voice only with consent + his 30s recording (pending).
+4. LIP-SYNC / TALKING (Kaggle GPU)
+   - MuseTalk (MIT) primary; LatentSync (Apache 2.0) fallback; Wan2.2-S2V-14B (Apache 2.0) for cinematic talking shots.
+5. ASSEMBLY (Actions CPU, verified today)
+   - ffmpeg montage, MotionForge camera-motion stills, Blender titles,
+     CC BY music with credit, SFX, loudness normalize.
+6. REVIEW GATE
+   - Episode rendered to a private asset + summary posted for Zizo. STOP.
+   - Publish (YouTube etc.) is a separate, approval-gated step.
+
+## Measured speeds (running log)
+- Kaggle Wan2.1-T2V-1.3B, T4, 832x480 81f: model download ~? min, gen ~? min (first runs in progress)
+- Actions CPU MotionForge 1080p: ~7 s render per 1 s video (verified)
+- Upsampler Wan 14B: ~2 min per 5 s shot (verified)
