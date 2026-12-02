@@ -3,7 +3,10 @@
   "authorized_by": "Zizo Vayx, owner of all assets listed",
   "authorization_note": "Owner's own assets. For a real client, replace with the client's written authorization reference and date.",
   "date": "2026-12-02",
-  "web": ["https://z8180.github.io/sekhem-forge/"],
+  "web": [
+    "https://z8180.github.io/sekhem-forge/"
+  ],
   "repo_path": ".",
-  "questionnaire": "assessor/questionnaire.json"
+  "questionnaire": "assessor/questionnaire.json",
+  "github_repo": "z8180/sekhem-forge"
 }

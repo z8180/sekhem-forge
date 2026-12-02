@@ -1,6 +1,13 @@
-node_modules
-projects
+*.jks
+*.key
+*.p12
+*.pem
+.env
+.env.*
 __pycache__
+assessor/REPORT.md
 frames/
 frames_globe/
-assessor/REPORT.md
+node_modules
+projects
+sentinel/sword_history.jsonl

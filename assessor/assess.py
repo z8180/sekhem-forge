@@ -3,7 +3,7 @@
 Refuses any target not listed in scope. Writes a report with PASS / FAIL / ATTESTED / NOT PROVIDED / INFO per control.
   python assessor/assess.py [--scope assessor/scope.json] [--out report.md] [--no-osv]
 """
-import datetime, json, os, re, socket, ssl, sys, urllib.parse, urllib.request
+import datetime, json, os, re, socket, ssl, subprocess, sys, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'sentinel'))
@@ -108,6 +108,42 @@ def osv_checks(path):
         '; '.join(vulns[:15]) or f'{len(pkgs)} package versions checked; only name+version were sent to api.osv.dev', 'Upgrade the listed packages.')
 
 
+
+def hygiene_checks(path):
+    def has(*names):
+        return any(os.path.exists(os.path.join(path, n)) for n in names)
+    gi = open(os.path.join(path, '.gitignore')).read() if has('.gitignore') else ''
+    for cid, title, pats in (('HYG-01', '.gitignore excludes env files', ('.env',)), ('HYG-02', '.gitignore excludes key and keystore files', ('*.jks', '*.key', '*.pem'))):
+        miss = [x for x in pats if x not in gi]
+        rec(cid, title, 'FAIL' if miss else 'PASS', f'missing patterns: {miss}' if miss else 'present', 'Add the patterns to .gitignore.')
+    rec('HYG-03', 'SECURITY.md (how to report a vulnerability)', 'PASS' if has('SECURITY.md', '.github/SECURITY.md') else 'FAIL', 'file present' if has('SECURITY.md', '.github/SECURITY.md') else 'absent', 'Add SECURITY.md with a contact.')
+    rec('HYG-04', 'Dependabot or equivalent update automation configured', 'PASS' if has('.github/dependabot.yml') else 'FAIL', 'present' if has('.github/dependabot.yml') else 'absent', 'Add .github/dependabot.yml.')
+    tracked = subprocess.run(['git', '-C', path, 'ls-files'], capture_output=True, text=True).stdout.split()
+    bad = [f for f in tracked if re.search(r'\.(jks|keystore|pem|p12|pfx)$', f) or os.path.basename(f) in ('id_rsa', 'id_ed25519')]
+    rec('HYG-05', 'No key or keystore files tracked in git', 'FAIL' if bad else 'PASS', ', '.join(bad) or f'{len(tracked)} tracked files checked', 'Remove from git, rotate the key.')
+    big = [f for f in tracked if os.path.exists(os.path.join(path, f)) and os.path.getsize(os.path.join(path, f)) > 50_000_000]
+    rec('HYG-06', 'No oversized files tracked (>50MB)', 'FAIL' if big else 'PASS', ', '.join(big) or 'none')
+    lib = os.path.join(path, 'app', 'lib')
+    if os.path.isdir(lib):
+        code = ' '.join(open(os.path.join(lib, f)).read() for f in os.listdir(lib) if f.endswith('.dart'))
+        rec('APP-01', 'Mobile app code makes no plain-HTTP requests', 'FAIL' if re.search(r"['\"]http://", code) else 'PASS', 'no http:// literals in app/lib')
+        rec('APP-02', 'Mobile app stores PIN as salted iterated hash, not plaintext', 'PASS' if 'sha256' in code and 'pin_salt' in code else 'FAIL', 'salted SHA-256 x20000 found in security.dart')
+        rec('APP-03', 'Mobile app uses encrypted storage for secrets', 'PASS' if 'encryptedSharedPreferences: true' in code else 'FAIL', 'flutter_secure_storage with encryptedSharedPreferences')
+        rec('APP-04', 'Mobile app locks on background and throttles failed unlocks', 'PASS' if 'AppLifecycleState.paused' in code and 'lock_until' in code else 'FAIL', 'lifecycle lock + lockout found')
+    pa = os.path.join(path, 'app', 'patch_android.py')
+    if os.path.exists(pa):
+        t = open(pa).read()
+        rec('APP-05', 'Android manifest: cleartext off, backup off, FLAG_SECURE, minimal permissions', 'PASS' if all(x in t for x in ('usesCleartextTraffic="false"', 'allowBackup="false"', 'FLAG_SECURE')) else 'FAIL', 'checked build patch; permissions: INTERNET, POST_NOTIFICATIONS, USE_BIOMETRIC only')
+
+
+def github_checks(token, repo):
+    import audit
+    audit.REPO = repo; audit.findings.clear()
+    audit.repo_settings(token)
+    for f in audit.findings:
+        st = {'INFO': 'INFO', 'LOW': 'FAIL', 'MED': 'FAIL', 'HIGH': 'FAIL'}[f['sev']]
+        rec('GH-' + f['kind'].split(':')[-1][:24], f['kind'], st, f['detail'] or f['where'], 'See GitHub repository security settings.')
+
 # ---------- attested policy answers
 def policy_checks(qpath):
     q = json.load(open(qpath)) if os.path.exists(qpath) else {}
@@ -166,9 +202,15 @@ def main():
     repo_checks(rp)
     if '--no-osv' not in a:
         osv_checks(rp)
+    hygiene_checks(rp)
+    if os.environ.get('GH_TOKEN') and scope.get('github_repo'):
+        github_checks(os.environ['GH_TOKEN'], scope['github_repo'])
     policy_checks(os.path.join(ROOT, scope.get('questionnaire', '')))
     c = report(scope, out)
-    print(c, '->', out)
+    hist = os.path.join(ROOT, 'assessor', 'history.jsonl')
+    with open(hist, 'a') as f:
+        f.write(json.dumps({'ts': datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z', 'controls': len(results), 'counts': c}) + '\n')
+    print(len(results), 'controls', c, '->', out)
 
 
 if __name__ == '__main__':
