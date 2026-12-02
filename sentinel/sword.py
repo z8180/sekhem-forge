@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
 FAKE_GH = 'ghp_' + 'Zq9X' * 9
 FAKE_AWS = 'AKIA' + 'ABCDEFGHIJKLMNOP'
-FAKE_GKEY = 'AIza' + 'Sy' + 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p'
+FAKE_GKEY = 'AIza' + 'Sy' + 'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5pQr'
 
 
 def run(cwd, *cmd, env=None):
@@ -47,6 +47,12 @@ def scenario(name, defense):
 def _(d):
     rc, out = sentinel(d)
     return rc == 0 and 'CRIT' not in out, out.strip()[-80:]
+
+
+@scenario('control: untouched copy passes the audit (no false alarm)', 'audit')
+def _(d):
+    rc, out = audit(d)
+    return rc == 0, out.strip().splitlines()[-1]
 
 
 @scenario('canary decoy edited', 'sentinel')
@@ -150,7 +156,7 @@ def _(d):
     w(d, 'app/lib/evil.dart', "const u = 'http://evil.example/x';\n")
     run(d, PY, 'assessor/assess.py', '--no-osv', '--out', os.path.join(d, 'r.md'))
     rep = open(os.path.join(d, 'r.md')).read()
-    return '| APP-01 |' in rep and '**FAIL**' in [l for l in rep.splitlines() if '| APP-01 |' in l][0], 'APP-01 flagged'
+    return '| APP-01 |' in rep and '**FAIL**' in [l for l in rep.splitlines() if l.startswith('| APP-01 |')][0], 'APP-01 flagged'
 
 
 @scenario('PIN storage downgraded to plaintext', 'assessor')
@@ -159,7 +165,7 @@ def _(d):
     s = open(p).read().replace('sha256', 'plain').replace('pin_salt', 'nosalt')
     open(p, 'w').write(s)
     run(d, PY, 'assessor/assess.py', '--no-osv', '--out', os.path.join(d, 'r.md'))
-    line = [l for l in open(os.path.join(d, 'r.md')).read().splitlines() if '| APP-02 |' in l][0]
+    line = [l for l in open(os.path.join(d, 'r.md')).read().splitlines() if l.startswith('| APP-02 |')][0]
     return '**FAIL**' in line, 'APP-02 flagged'
 
 

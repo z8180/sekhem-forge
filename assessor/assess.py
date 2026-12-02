@@ -128,7 +128,7 @@ def hygiene_checks(path):
     lib = os.path.join(path, 'app', 'lib')
     if os.path.isdir(lib):
         code = ' '.join(open(os.path.join(lib, f)).read() for f in os.listdir(lib) if f.endswith('.dart'))
-        rec('APP-01', 'Mobile app code makes no plain-HTTP requests', 'FAIL' if re.search(r"['\"]http://", code) else 'PASS', 'no http:// literals in app/lib')
+        rec('APP-01', 'Mobile app code makes no plain-HTTP requests', 'FAIL' if re.search(r"['\"]http://", code) else 'PASS', 'http:// literal found in app/lib' if re.search(r"['\"]http://", code) else 'no http:// literals in app/lib')
         rec('APP-02', 'Mobile app stores PIN as salted iterated hash, not plaintext', 'PASS' if 'sha256' in code and 'pin_salt' in code else 'FAIL', 'salted SHA-256 x20000 found in security.dart')
         rec('APP-03', 'Mobile app uses encrypted storage for secrets', 'PASS' if 'encryptedSharedPreferences: true' in code else 'FAIL', 'flutter_secure_storage with encryptedSharedPreferences')
         rec('APP-04', 'Mobile app locks on background and throttles failed unlocks', 'PASS' if 'AppLifecycleState.paused' in code and 'lock_until' in code else 'FAIL', 'lifecycle lock + lockout found')
