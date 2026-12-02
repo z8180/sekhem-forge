@@ -1,0 +1,16 @@
+{
+  "episode": 1,
+  "shots": [
+    {"id": "shot1",  "type": "T2V", "status": "running",  "worker": "kaggle"},
+    {"id": "shot2",  "type": "T2V", "status": "running",  "worker": "kaggle"},
+    {"id": "shot3",  "type": "T2V", "status": "done",     "worker": "upsampler", "clip": "film/clips/shot3_corp_hq.mp4"},
+    {"id": "shot4",  "type": "T2V", "status": "running",  "worker": "upsampler"},
+    {"id": "shot5",  "type": "I2V", "status": "pending",  "frame": "film/frames/shot5_beings.png"},
+    {"id": "shot6",  "type": "I2V", "status": "done",     "worker": "upsampler", "clip": "film/clips/shot6_masked_lead.mp4"},
+    {"id": "shot7",  "type": "I2V", "status": "pending",  "frame": "film/frames/char2_engineer.png"},
+    {"id": "shot8",  "type": "I2V", "status": "done",     "worker": "upsampler", "clip": "film/clips/shot8_girl.mp4"},
+    {"id": "shot9",  "type": "I2V", "status": "done",     "worker": "upsampler", "clip": "film/clips/shot9_kian.mp4"},
+    {"id": "shot10", "type": "T2V", "status": "pending",  "staged": "kaggle/shots/shot10_kernel.py"},
+    {"id": "talk-girl", "type": "TALK", "status": "staged", "staged": "kaggle/shots/talk_musetalk_kernel.py"}
+  ]
+}
