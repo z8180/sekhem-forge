@@ -120,3 +120,6 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 ## 2026-12-02 21:44 EET
 - SHOT 10 DONE: passes bar (silhouetted crew overlooking desert, golden hour). Delivered + samples/shot10_overlook_crew_5s.mp4. 8/10 shots delivered; 5 and 7 reserved for Flow Veo tomorrow.
 - MuseTalk v2: input mount path fixed (/kaggle/input/datasets/sekhemforge/...), then mim crashed on py3.13 (pkg_resources ImpImporter). v3 pushed with setuptools upgrade. Next possible wall: no prebuilt mmcv wheel for Kaggle's torch.
+
+## 2026-12-02 22:25 EET
+- MuseTalk v3: my sed broke indentation (fixed in v4). v4: setuptools fix worked, mim ran, but mmcv==2.2.0 tried source build against torch 2.11.0+cu130 (no prebuilt wheels past torch 2.4) and failed. v5 pushed: downgrades torch to 2.4.1/cu121 in-kernel, then mim installs prebuilt mmcv/mmdet/mmpose. If this fails, talking test moves to Colab tomorrow.

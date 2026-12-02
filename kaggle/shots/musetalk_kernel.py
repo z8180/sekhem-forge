@@ -28,7 +28,9 @@ run("pip install -q --no-cache-dir openmim diffusers==0.30.2 accelerate==0.28.0 
     "transformers==4.39.2 huggingface_hub==0.30.2 opencv-python-headless soundfile "
     "librosa einops omegaconf ffmpeg-python 'imageio[ffmpeg]' gdown")
 run("pip install -q -U setuptools pip")
-    run("mim install -q mmengine", check=False)
+# torch downgrade: mmcv prebuilt wheels only exist up to torch 2.4.x/cu121; Kaggle image ships torch 2.11+cu130
+run("pip install -q --no-cache-dir torch==2.4.1 torchvision==0.19.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cu121")
+run("mim install -q mmengine", check=False)
 r = run('mim install -q "mmcv==2.2.0" "mmdet==3.3.0" "mmpose==1.3.2"', check=False)
 if r.returncode != 0:
     print("MMLAB INSTALL FAILED - dependency wall on this image", flush=True)
