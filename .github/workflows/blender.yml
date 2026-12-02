@@ -1,0 +1,39 @@
+name: blender-3d
+on:
+  workflow_dispatch:
+    inputs:
+      width: {default: "960"}
+      height: {default: "540"}
+      samples: {default: "48"}
+      frame_start: {default: "1"}
+      frame_end: {default: "24"}
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FedericoCarboni/setup-ffmpeg@v3
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1 libxi6 libxrender1 libxrandr2 libxfixes3 libxcursor1 libxinerama1 libxkbcommon0 libsm6 libice6
+          curl -sL -o blender.tar.xz https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          tar xf blender.tar.xz
+          ./blender-4.2.3-linux-x64/blender --version
+      - name: Render frames
+        run: |
+          /usr/bin/time -v ./blender-4.2.3-linux-x64/blender -b --factory-startup -P blender/scene.py -- \
+            ${{ inputs.width }} ${{ inputs.height }} ${{ inputs.samples }} ${{ inputs.frame_start }} ${{ inputs.frame_end }} frames \
+            2>&1 | tee render.log
+          grep -E "Time:|Saved:" render.log | tail -50
+      - name: Stitch
+        run: |
+          ffmpeg -y -framerate 24 -i frames/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 18 blender3d.mp4
+          ls -la blender3d.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blender3d
+          path: |
+            blender3d.mp4
+            render.log
