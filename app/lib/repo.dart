@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'security.dart';
 import 'notify.dart';
+import 'cc.dart';
 
 const owner = 'z8180';
 const repoName = 'sekhem-forge';
@@ -33,6 +34,7 @@ Future<List<String>> runChecks({bool quiet = false}) async {
 
   try {
     try { await pollInbox(); } catch (_) {}
+    try { await ccPoll(); } catch (_) {}
     final shots = await fetchShots();
     final prevRaw = await Store.get('snap_queue');
     final now = {for (final s in shots) s['id'].toString(): s['status'].toString()};

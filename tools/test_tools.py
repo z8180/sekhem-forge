@@ -15,3 +15,14 @@ class Q(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+
+
+def test_ccbridge_response_shape():
+    import importlib.util, pathlib
+    sp = importlib.util.spec_from_file_location("ccbridge", pathlib.Path(__file__).parent / "ccbridge.py")
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    assert m.build_response("done", "x") == {"status": "done", "reply": "x", "ask": ""}
+    try:
+        m.build_response("weird", "x"); assert False
+    except ValueError:
+        pass
