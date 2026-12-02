@@ -1,0 +1,15 @@
+{
+  "id": "KAGGLE_USER/wan-t2v-sekhem",
+  "title": "wan-t2v-sekhem",
+  "code_file": "wan_t2v_kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "docker_image_pinning_type": "original"
+}
