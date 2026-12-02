@@ -5,6 +5,8 @@ on:
       spec: {description: "spec file", default: "spec_cine.json"}
       resolution: {description: "empty=1080p | portrait-4k | portrait-8k", default: "portrait-4k"}
       chunks_per_job: {description: "5 s chunks per job", default: "4"}
+permissions:
+  contents: read
 jobs:
   prep:
     runs-on: ubuntu-latest
