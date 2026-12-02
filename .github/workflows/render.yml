@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       spec: {description: "spec file in repo", default: "spec_ci.json"}
+      resolution: {description: "empty=1080p | portrait-4k | portrait-8k (experimental)", default: ""}
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -16,11 +17,19 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm install
       - run: pip install edge-tts faster-whisper numpy
+      - name: enable experimental 8K presets
+        if: contains(inputs.resolution, '8k')
+        run: |
+          for f in node_modules/hyperframes/dist/chunk-*.js; do
+            grep -q '"portrait-4k": { width: 2160, height: 3840 },' $f && sed -i 's/"portrait-4k": { width: 2160, height: 3840 },/"portrait-4k": { width: 2160, height: 3840 }, "portrait-8k": { width: 4320, height: 7680 },/' $f && echo patched $f
+          done
+          grep -rn "4k-square" node_modules/hyperframes/dist/*.js | head -5 | cut -c1-200
       - name: render
+        env: {VS_RES: "${{ inputs.resolution }}"}
         run: |
           date +%s > /tmp/t0
           python3 vstudio.py make "${{ inputs.spec }}"
           echo "render seconds: $(( $(date +%s) - $(cat /tmp/t0) ))"
-          nproc
+          nproc; free -g | head -2
       - uses: actions/upload-artifact@v4
         with: {name: video, path: projects/**/video.mp4}
