@@ -1,6 +1,11 @@
 import bpy, sys, math, os, random
 argv = sys.argv[sys.argv.index("--")+1:]
 lib, hdri, outdir = argv[0], argv[1], argv[2]
+W = int(argv[3]) if len(argv)>3 else 960
+H = int(argv[4]) if len(argv)>4 else 540
+SMP = int(argv[5]) if len(argv)>5 else 32
+FS = int(argv[6]) if len(argv)>6 else 1
+FE = int(argv[7]) if len(argv)>7 else 120
 os.makedirs(outdir, exist_ok=True)
 
 bpy.ops.wm.open_mainfile(filepath=lib)
@@ -90,10 +95,17 @@ cam.location = (0.5, -5.5, 1.7)
 sc.render.engine = 'CYCLES'
 sc.cycles.samples = 16
 sc.cycles.use_denoising = True
-sc.render.resolution_x, sc.render.resolution_y = 480, 270
+sc.render.resolution_x, sc.render.resolution_y = W, H
+sc.cycles.samples = SMP
 sc.render.image_settings.file_format='PNG'
-sc.render.filepath = os.path.join(outdir, "probe_")
-sc.frame_start = sc.frame_end = 1
+sc.render.filepath = os.path.join(outdir, "s_")
+sc.frame_start, sc.frame_end = FS, FE
 sc.view_settings.look = 'AgX - Medium High Contrast'
-bpy.ops.render.render(write_still=True)
+# dolly forward through the alley + slight drift
+for f in range(FS, FE+1):
+    u = (f-FS)/max(1,FE-FS)
+    cam.location = (0.5 - 1.0*u, -5.5 + 6.0*u, 1.7 - 0.3*u)
+    cam.keyframe_insert("location", frame=f)
+    tgt.location = (0, 6, 1.4 - 0.2*u)
+bpy.ops.render.render(animation=True)
 print("PROBE DONE")
