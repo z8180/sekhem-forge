@@ -14,7 +14,6 @@ jobs:
         with: {node-version: 22}
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm install
       - run: pip install edge-tts faster-whisper numpy
       - name: enable experimental 8K presets
