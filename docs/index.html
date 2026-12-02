@@ -27,6 +27,7 @@
 <div id="shots"></div>
 <script>
 const WA="https://wa.me/?text=Sekhem+Forge+-+%D9%88%D8%A7%D9%81%D9%82+%D8%B9%D9%84%D9%89+%D8%A7%D9%84%D9%83%D9%84%D9%8A%D8%A8%3A+shot";
+const WA2="https://wa.me/?text=Sekhem+Forge+-%D8%A3%D8%B9%D8%AF+%D8%A7%D9%84%D9%83%D9%84%D9%8A%D8%A8%3A+shot";
 const AR={done:"جاهزة",running:"بتتصنع",pending:"مستنية",staged:"جاهزة للدفع",queued:"في الدور"};
 const WORKERS=[
  {n:"Kaggle GPU (A)",s:"شغال - لقطتين معًا, ~30 س/أسبوع",c:"running"},
@@ -39,7 +40,7 @@ document.getElementById('workers').innerHTML=WORKERS.map(w=>`<div class="card ro
 fetch('https://raw.githubusercontent.com/z8180/sekhem-forge/main/film/QUEUE.json').then(r=>r.json()).then(q=>{
  document.getElementById('shots').innerHTML=q.shots.map(s=>{
   let v=s.clip?`<video controls preload="none" src="https://raw.githubusercontent.com/z8180/sekhem-forge/main/${s.clip}"></video>`:'';
-  let b=s.clip?`<a class="btn" href="${WA}${s.id.replace('shot','')}" target="_blank">✅ موافقة ${s.id}</a> <a class="btn redo" href="${WA.replace('وافق','')}" target="_blank">🔁 إعادة (قول: أعد ${s.id})</a>`:'';
+  let b=s.clip?`<a class="btn" href="${WA}${s.id.replace('shot','')}" target="_blank">✅ موافقة ${s.id}</a> <a class="btn redo" href="${WA2}" target="_blank">🔁 إعادة (قول: أعد ${s.id})</a>`:'';
   return `<div class="card"><div class="row"><b>${s.id}</b><span class="pill ${s.status}">${AR[s.status]||s.status}</span></div><small>${s.type} ${s.worker?'· '+s.worker:''}</small>${v}${b}</div>`;
  }).join('');
  document.getElementById('updated').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG');
