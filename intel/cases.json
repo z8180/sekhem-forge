@@ -1,0 +1,69 @@
+[
+ {
+  "case": "class-CWE-22",
+  "kind": "class",
+  "cwe": "CWE-22",
+  "detector": "path-traversal-join",
+  "ref": [
+   "CVE-2023-25914",
+   "CVE-2026-60117",
+   "GHSA-6wcv-rj3c-mhv3"
+  ],
+  "added": "2026-12-02"
+ },
+ {
+  "case": "class-CWE-502",
+  "kind": "class",
+  "cwe": "CWE-502",
+  "detector": "unsafe-deserialization",
+  "ref": [
+   "CVE-2026-115731",
+   "CVE-2026-129448",
+   "CVE-2026-131914"
+  ],
+  "added": "2026-12-02"
+ },
+ {
+  "case": "class-CWE-79",
+  "kind": "class",
+  "cwe": "CWE-79",
+  "detector": "dom-xss-sink",
+  "ref": [
+   "CVE-2026-107713"
+  ],
+  "added": "2026-12-02"
+ },
+ {
+  "case": "class-CWE-798",
+  "kind": "class",
+  "cwe": "CWE-798",
+  "detector": "hardcoded-credential",
+  "ref": [
+   "CVE-2026-119736",
+   "CVE-2026-76466"
+  ],
+  "added": "2026-12-02"
+ },
+ {
+  "case": "class-CWE-918",
+  "kind": "class",
+  "cwe": "CWE-918",
+  "detector": "ssrf-user-url",
+  "ref": [
+   "CVE-2026-120705",
+   "CVE-2026-134624"
+  ],
+  "added": "2026-12-02"
+ },
+ {
+  "case": "class-CWE-94",
+  "kind": "class",
+  "cwe": "CWE-94",
+  "detector": "dynamic-code-eval",
+  "ref": [
+   "CVE-2026-115731",
+   "CVE-2026-90817"
+  ],
+  "added": "2026-12-02"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "case": "class-CWE-78",
+  "kind": "class",
+  "cwe": "CWE-78",
+  "detector": "os-command-injection",
+  "ref": [
+   "CVE-2026-103406",
+   "CVE-2026-111560",
+   "CVE-2026-116779",
+   "CVE-2026-133323"
+  ],
+  "added": "2026-12-02"
+ }
+]

@@ -1,0 +1,7 @@
+# Posture score trend
+
+Score = 100 - 20 per HIGH - 4 per MED - 0.25 per LOW - 15 per failing intel case. It measures hygiene found by our own checks, not safety.
+
+| date | score | HIGH | MED | LOW | failing cases | |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | 53.2 | 0 | 6 | 31 | 1 | ########## |
