@@ -20,6 +20,8 @@ jobs:
         run: python -m unittest discover -s sentinel -p 'test_*.py' -v && python -m unittest discover -s tools -p 'test_*.py' -v
       - name: Queue validation
         run: python tools/queuecheck.py
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Clip quality gate
         run: python tools/clipcheck.py
       - name: Defensive audit (no HIGH findings allowed)
