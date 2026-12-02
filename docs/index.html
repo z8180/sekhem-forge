@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sekhem Forge - قاعدة التحكم</title>
+<style>
+ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#0d1117;color:#e6edf3;margin:0;padding:12px;max-width:720px;margin:auto}
+ h1{font-size:1.3rem;margin:8px 0}
+ h2{font-size:1rem;color:#8b949e;margin:16px 0 6px}
+ .card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:10px 12px;margin:8px 0}
+ .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+ .pill{font-size:.72rem;padding:2px 10px;border-radius:99px;font-weight:600}
+ .done{background:#1a7f37;color:#fff}.running{background:#9e6a03;color:#fff}.pending{background:#30363d;color:#8b949e}.staged{background:#1f6feb;color:#fff}.queued{background:#8957e5;color:#fff}
+ video{width:100%;border-radius:8px;margin-top:8px}
+ .btn{display:inline-block;background:#238636;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:.85rem;margin-top:8px}
+ .btn.redo{background:#b35900}
+ small{color:#8b949e}
+</style>
+</head>
+<body>
+<h1>⚒️ Sekhem Forge — قاعدة التحكم</h1>
+<small id="updated">…</small>
+<h2>العمال (Workers)</h2>
+<div id="workers"></div>
+<h2>اللقطات</h2>
+<div id="shots"></div>
+<script>
+const WA="https://wa.me/?text=Sekhem+Forge+-+%D9%88%D8%A7%D9%81%D9%82+%D8%B9%D9%84%D9%89+%D8%A7%D9%84%D9%83%D9%84%D9%8A%D8%A8%3A+shot";
+const AR={done:"جاهزة",running:"بتتصنع",pending:"مستنية",staged:"جاهزة للدفع",queued:"في الدور"};
+const WORKERS=[
+ {n:"Kaggle GPU (A)",s:"شغال - لقطتين معًا, ~30 س/أسبوع",c:"running"},
+ {n:"Google Flow Veo 3.1",s:"شغال - رصيد يومي",c:"running"},
+ {n:"Upsampler ويب",s:"شغال - رصيد يومي",c:"running"},
+ {n:"Colab GPU (B)",s:"قيد التشغيل",c:"staged"},
+ {n:"GitHub Actions CPU",s:"تجميع وعناوين وصوت",c:"done"},
+];
+document.getElementById('workers').innerHTML=WORKERS.map(w=>`<div class="card row"><span>${w.n}<br><small>${w.s}</small></span><span class="pill ${w.c}">${AR[w.c]}</span></div>`).join('');
+fetch('https://raw.githubusercontent.com/z8180/sekhem-forge/main/film/QUEUE.json').then(r=>r.json()).then(q=>{
+ document.getElementById('shots').innerHTML=q.shots.map(s=>{
+  let v=s.clip?`<video controls preload="none" src="https://raw.githubusercontent.com/z8180/sekhem-forge/main/${s.clip}"></video>`:'';
+  let b=s.clip?`<a class="btn" href="${WA}${s.id.replace('shot','')}" target="_blank">✅ موافقة ${s.id}</a> <a class="btn redo" href="${WA.replace('وافق','')}" target="_blank">🔁 إعادة (قول: أعد ${s.id})</a>`:'';
+  return `<div class="card"><div class="row"><b>${s.id}</b><span class="pill ${s.status}">${AR[s.status]||s.status}</span></div><small>${s.type} ${s.worker?'· '+s.worker:''}</small>${v}${b}</div>`;
+ }).join('');
+ document.getElementById('updated').textContent='آخر تحديث: '+new Date().toLocaleString('ar-EG');
+}).catch(e=>{document.getElementById('shots').innerHTML='<div class="card">تعذر تحميل الطابور</div>';});
+</script>
+</body>
+</html>
