@@ -81,7 +81,7 @@ Future<int> ccPoll() async {
       if (resp.statusCode != 200) continue;
       final j = jsonDecode(utf8.decode(resp.bodyBytes));
       final st = '${j['status']}';
-      if (!['working', 'needs_approval', 'done', 'failed'].contains(st)) continue;
+      if (!['working', 'needs_approval', 'done', 'failed', 'escalated'].contains(st)) continue;
       final reply = '${j['reply'] ?? ''}';
       final ask = '${j['ask'] ?? ''}';
       if (r['ign'] == '$st|$reply|$ask') continue;
@@ -99,7 +99,7 @@ Future<int> ccPoll() async {
   return changed;
 }
 
-const _label = {'sending': 'بيتبعت', 'sent': 'اتبعت، مستني الرد', 'working': 'شغال عليه', 'needs_approval': 'محتاج موافقتك', 'done': 'خلص', 'failed': 'فشل', 'not_configured': 'مش متضبط'};
+const _label = {'sending': 'بيتبعت', 'sent': 'اتبعت، مستني الرد', 'working': 'شغال عليه', 'needs_approval': 'محتاج موافقتك', 'escalated': 'محتاج Instinct (متعلّم)', 'done': 'خلص', 'failed': 'فشل', 'not_configured': 'مش متضبط'};
 
 Future<String> ccTest() async {
   final c = await _cfg();
@@ -182,7 +182,7 @@ class _ControlTabState extends State<ControlTab> {
     await load();
   }
 
-  Color col(String s) => s == 'done' ? Colors.green : s == 'failed' ? Colors.redAccent : s == 'needs_approval' ? Colors.amber : Colors.blueGrey;
+  Color col(String s) => s == 'done' ? Colors.green : s == 'failed' ? Colors.redAccent : s == 'needs_approval' || s == 'escalated' ? Colors.amber : Colors.blueGrey;
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(12), children: [

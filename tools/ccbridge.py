@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Agent-side bridge for the app's control panel (private repo, e.g. z8180/forge-inbox).
-  ccbridge.py pending            -> JSON list of requests with no response yet, plus approvals not yet handled
+  ccbridge.py pending            -> JSON: new requests, requests the brain flagged as escalated (answer them with reply), latest approvals
   ccbridge.py reply ID STATUS    -> reads the reply text from stdin. STATUS: working|needs_approval|done|failed
         [--ask "what needs approval"]
 Env: CC_REPO (owner/name), CC_TOKEN_FILE (path to a token file). Stdlib only. Never prints the token."""
@@ -43,7 +43,14 @@ def pending():
         a = _read(f["path"])
         if a:
             last[a["id"]] = a if a["id"] not in last or a["ts"] > last[a["id"]]["ts"] else last[a["id"]]
-    return {"new": [r for r in reqs if r], "approvals": list(last.values())}
+    esc = []
+    for f in _dir("responses"):
+        r = _read(f["path"])
+        if r and r.get("status") == "escalated":
+            q = _read("requests/" + f["name"])
+            if q:
+                esc.append(q)
+    return {"new": [r for r in reqs if r], "escalated": esc, "approvals": list(last.values())}
 
 
 def build_response(status, reply, ask=""):
