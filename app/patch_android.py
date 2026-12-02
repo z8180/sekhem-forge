@@ -1,0 +1,30 @@
+import re, sys, pathlib, glob
+root = pathlib.Path(sys.argv[1]) / 'android' / 'app'
+man = root / 'src/main/AndroidManifest.xml'
+m = man.read_text()
+perms = '<uses-permission android:name="android.permission.INTERNET"/>\n<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n'
+m = m.replace('<application', perms + '<application', 1)
+m = m.replace('<application', '<application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Sekhem Forge"', 1)
+m = re.sub(r'android:label="forge"', '', m)
+man.write_text(m)
+for f in glob.glob(str(root / 'src/main/kotlin/**/MainActivity.kt'), recursive=True):
+    pathlib.Path(f).write_text('''package com.sekhem.forge
+
+import android.os.Bundle
+import android.view.WindowManager
+import io.flutter.embedding.android.FlutterFragmentActivity
+
+class MainActivity : FlutterFragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+    }
+}
+''')
+g = root / 'build.gradle'
+t = g.read_text()
+t = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 23', t)
+t = t.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
+t += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
+g.write_text(t)
+print(t)

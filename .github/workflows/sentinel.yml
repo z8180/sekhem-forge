@@ -1,0 +1,30 @@
+name: sentinel
+on:
+  push:
+    paths-ignore: ['sentinel/ALERTS.json']
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Integrity check
+        id: chk
+        continue-on-error: true
+        run: python3 sentinel/check.py
+      - name: Audit
+        run: python3 sentinel/audit.py --history || true
+      - name: Publish alerts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sentinel/ALERTS.json
+          git diff --cached --quiet || (git commit -m "sentinel: alerts" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 3; done)
+      - name: Fail on critical
+        if: steps.chk.outcome == 'failure'
+        run: exit 1

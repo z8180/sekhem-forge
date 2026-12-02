@@ -1,0 +1,45 @@
+name: build-app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['app/**', '.github/workflows/app.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: '3.24.5', channel: stable}
+      - name: Assemble project
+        run: |
+          flutter create --org com.sekhem --project-name forge --platforms android build_app
+          rm -rf build_app/lib build_app/test
+          cp -r app/lib build_app/lib
+          cp app/pubspec.yaml build_app/pubspec.yaml
+          python3 app/patch_android.py build_app
+      - name: Build
+        working-directory: build_app
+        run: |
+          flutter pub get
+          flutter build apk --release
+      - name: Sign
+        env:
+          KS_B64: ${{ secrets.FORGE_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.FORGE_KEYSTORE_PASS }}
+        run: |
+          echo "$KS_B64" | base64 -d > ks.jks
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $AS sign --ks ks.jks --ks-pass env:KS_PASS --key-pass env:KS_PASS --ks-key-alias forge --out sekhem-forge.apk build_app/build/app/outputs/flutter-apk/app-release.apk
+          $AS verify --print-certs sekhem-forge.apk | head -3
+          rm -f ks.jks
+          sha256sum sekhem-forge.apk | tee sekhem-forge.apk.sha256
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "app-v1-${{ github.run_number }}" sekhem-forge.apk sekhem-forge.apk.sha256 --title "Sekhem Forge app build ${{ github.run_number }}" --notes "Signed APK. Verify the sha256 file before installing."
