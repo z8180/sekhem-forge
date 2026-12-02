@@ -29,7 +29,7 @@ Future<List<String>> runChecks({bool quiet = false}) async {
   Future<void> flag(String level, String msg) async {
     out.add(msg);
     await Sec.log(level, msg);
-    if (!quiet) await notify(level == 'info' ? 'سخيم فورج' : 'تنبيه أمني', msg);
+    if (!quiet) await notify('', '', key: '$level:$msg', urgent: level == 'crit');
   }
 
   try {
@@ -107,14 +107,16 @@ Future<int> pollInbox() async {
   if (r.statusCode != 200) return 0;
   final seen = (await Store.get('inbox_seen') ?? '').split(',').where((x) => x.isNotEmpty).toSet();
   var n = 0;
+  final newIds = <String>[];
   for (final m in ((jsonDecode(utf8.decode(r.bodyBytes))['messages'] as List?) ?? const [])) {
     final id = '${m['id']}';
     if (id.isEmpty || seen.contains(id)) continue;
     seen.add(id);
+    newIds.add(id);
     n++;
     await Sec.log('${m['l']}' == 'info' || '${m['l']}' == 'warn' || '${m['l']}' == 'high' ? '${m['l']}' : 'info', '${m['m']}');
   }
   await Store.set('inbox_seen', seen.toList().reversed.take(200).join(','));
-  if (n > 0) await notify('', '');
+  if (n > 0) await notify('', '', key: 'inbox:${newIds.join(',')}', urgent: false);
   return n;
 }

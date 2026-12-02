@@ -70,7 +70,7 @@ class Sec {
       await Store.set('lock_until', '${DateTime.now().millisecondsSinceEpoch + secs * 1000}');
     }
     if (f >= 5) {
-      await notify('تنبيه أمني', 'في $f محاولات دخول فاشلة على التطبيق');
+      await notify('', '', key: 'lock:$f:${DateTime.now().toIso8601String().substring(0, 13)}', urgent: true);
     }
     return Unlock.wrong;
   }

@@ -71,6 +71,7 @@ Future<int> ccPoll() async {
   if (c == null) return 0;
   final l = await ccLoad();
   var changed = 0;
+  final keys = <String>[];
   for (final r in l) {
     final s = '${r['status']}';
     if (s == 'done' || s == 'failed' || s == 'not_configured') continue;
@@ -87,14 +88,14 @@ Future<int> ccPoll() async {
       if (r['ign'] == '$st|$reply|$ask') continue;
       if (st != s || reply != r['reply'] || ask != r['ask']) {
         r.remove('ign');
-        r['status'] = st; r['reply'] = reply; r['ask'] = ask; changed++;
+        r['status'] = st; r['reply'] = reply; r['ask'] = ask; changed++; keys.add('${r['id']}:$st:${reply.length}');
       }
     } catch (_) {}
   }
   if (changed > 0) {
     await _save(l);
     await Sec.log('info', 'رد جديد على طلب في لوحة التحكم');
-    await notify('', '');
+    await notify('', '', key: 'cc:${keys.join(',')}');
   }
   return changed;
 }
