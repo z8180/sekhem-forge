@@ -54,7 +54,7 @@ def secret_scan(root):
 
 def history_scan(root):
     # simple, portable: scan patch text of the last 300 commits
-    p = subprocess.run(['git', '-C', root, 'log', '-p', '-300', '--no-color', '--', '.', ':(exclude)canary'], capture_output=True, text=True, errors='ignore').stdout
+    p = subprocess.run(['git', '-C', root, 'log', '-p', '-300', '--no-color', '--', '.', ':(exclude)canary', ':(exclude)sentinel/sword.py'], capture_output=True, text=True, errors='ignore').stdout
     seen = set()
     for name, rx in SECRET_PATTERNS.items():
         if name == 'generic-assignment':

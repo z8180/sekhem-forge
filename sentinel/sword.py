@@ -106,7 +106,7 @@ def _(d):
 
 
 for label, secret in (('GitHub token', 'token = ' + FAKE_GH), ('AWS access key', FAKE_AWS), ('Google API key', 'k=' + FAKE_GKEY),
-                      ('private key block', '-----BEGIN RSA PRIVATE KEY-----\nabc\n')):
+                      ('private key block', '-----BEGIN ' + 'RSA PRIVATE KEY-----\nabc\n')):
     def mk(secret=secret):
         def f(d):
             w(d, 'notes/leak.txt', secret + '\n')

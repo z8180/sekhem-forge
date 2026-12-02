@@ -3,10 +3,12 @@
 Refuses any target not listed in scope. Writes a report with PASS / FAIL / ATTESTED / NOT PROVIDED / INFO per control.
   python assessor/assess.py [--scope assessor/scope.json] [--out report.md] [--no-osv]
 """
-import datetime, json, os, re, socket, ssl, subprocess, sys, urllib.parse, urllib.request
+import datetime, hashlib, json, os, re, socket, ssl, subprocess, sys, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'sentinel'))
+sys.path.insert(0, os.path.join(ROOT, 'assessor'))
+import mapping
 results = []  # dicts: id, title, status, evidence, fix
 
 
@@ -172,21 +174,49 @@ LIMITS = [
 ]
 
 
-def report(scope, out):
+def counts():
     c = {}
     for r in results:
         c[r['status']] = c.get(r['status'], 0) + 1
-    L = ['# Security assessment report (DRAFT, not for release before the owner approves)', '',
-         f"- **Client:** {scope['client']}", f"- **Authorized by:** {scope['authorized_by']}", f"- **Date:** {scope['date']}",
-         f"- **Web scope:** {', '.join(scope.get('web', [])) or 'none'}", f"- **Repository scope:** local copy of {scope.get('repo_path')}",
-         f"- **Results:** {', '.join(f'{k} {v}' for k, v in sorted(c.items()))}", '', '## What was and was not tested', ''] + [f'- {x}' for x in LIMITS] + ['', '## Controls', '',
-         '| ID | Control | Result | Evidence |', '|---|---|---|---|']
+    return c
+
+
+def ranked():
+    rows = [(mapping.priority(r['id'], r['status']), r) for r in results]
+    return sorted([x for x in rows if x[0] > 0], key=lambda x: -x[0])
+
+
+def exec_summary():
+    c = counts()
+    tested = sum(v for k, v in c.items() if k in ('PASS', 'FAIL'))
+    att = sum(v for k, v in c.items() if k.startswith('ATTESTED'))
+    top = ranked()[:5]
+    lines = [f"{tested} controls were tested directly by this tool: {c.get('PASS', 0)} passed and {c.get('FAIL', 0)} failed. "
+             f"{att} answers were self-reported and not verified, and {c.get('NOT PROVIDED', 0)} controls were not assessed because no answer was provided."]
+    if top:
+        lines.append('Highest-priority fixes: ' + '; '.join(f"{r['id']} {r['title']} (priority {p})" for p, r in top) + '.')
+    lines.append('This is a point-in-time review of the listed scope. It lowers uncertainty about the checked controls; it does not show that any system cannot be compromised.')
+    return lines
+
+
+def report(scope, out):
+    c = counts()
+    meta = [('Client', scope['client']), ('Authorized by', scope['authorized_by']), ('Date', scope['date']),
+            ('Web scope', ', '.join(scope.get('web', [])) or 'none'), ('Repository scope', f"local copy of {scope.get('repo_path')}"),
+            ('Results', ', '.join(f'{k} {v}' for k, v in sorted(c.items())))]
+    L = ['# Security assessment report (DRAFT, not for release before the owner approves)', ''] + [f'- **{k}:** {v}' for k, v in meta]
+    L += ['', '## Executive summary', ''] + [f'{x}\n' for x in exec_summary()]
+    L += ['## What was and was not tested', ''] + [f'- {x}' for x in LIMITS]
+    L += ['', '## Priority remediation (score 0-10 = severity x status / effort)', '', '| Priority | ID | Control | Fix | Effort |', '|---|---|---|---|---|']
+    for p, r in ranked():
+        L.append(f"| {p} | {r['id']} | {r['title']} | {r['fix'][:200] or '-'} | {['', 'minutes', 'hours', 'project'][mapping.lookup(r['id'])['effort']]} |")
+    L += ['', '## Controls and framework mapping', '', '| ID | Control | Result | Frameworks | Evidence |', '|---|---|---|---|---|']
     for r in results:
-        L.append(f"| {r['id']} | {r['title']} | **{r['status']}** | {r['evidence'][:240].replace('|', '/')} |")
-    L += ['', '## Remediation', '']
+        L.append(f"| {r['id']} | {r['title']} | **{r['status']}** | {', '.join(mapping.lookup(r['id'])['refs'])} | {r['evidence'][:160].replace('|', '/')} |")
+    L += ['', '## Evidence appendix', '', f"Collected {datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')} by assessor/assess.py (stdlib only, read-only requests). Scope file hash: " + hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()[:16], '']
     for r in results:
-        if r['status'] in ('FAIL', 'ATTESTED-FAIL', 'NOT PROVIDED') and r['fix']:
-            L.append(f"- **{r['id']} {r['title']}:** {r['fix']}")
+        L.append(f"- **{r['id']}** [{r['status']}]: {r['evidence']}")
+    L += ['', 'Framework references are category-level pointers (NIST CSF 2.0, CIS Controls v8, MITRE ATT&CK, OWASP ASVS/MASVS) and do not claim compliance with any framework.']
     open(out, 'w').write('\n'.join(L) + '\n')
     return c
 
