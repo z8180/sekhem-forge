@@ -123,3 +123,8 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 
 ## 2026-12-02 22:25 EET
 - MuseTalk v3: my sed broke indentation (fixed in v4). v4: setuptools fix worked, mim ran, but mmcv==2.2.0 tried source build against torch 2.11.0+cu130 (no prebuilt wheels past torch 2.4) and failed. v5 pushed: downgrades torch to 2.4.1/cu121 in-kernel, then mim installs prebuilt mmcv/mmdet/mmpose. If this fails, talking test moves to Colab tomorrow.
+
+## 2026-12-02 22:52 EET
+- SHOTS 5 + 7 DONE same-night per Zizo: Upsampler parallel pools (Wan 14B + LTX 2.5), I2V from reference frames, both pass bar. ALL 10 SHOTS NOW DELIVERED.
+- Learning: Upsampler separate model allowances enable true parallel generation (2 tabs, 2 models, both finished ~4 min).
+- MuseTalk v6 (torch 2.5.1/cu121) still running on Kaggle.
