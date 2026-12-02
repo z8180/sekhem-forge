@@ -7,15 +7,15 @@
       "status": "done",
       "worker": "kaggle",
       "engine": "Google Flow Veo 3.1 Lite",
-      "note": "passes bar, 720p 8s, delivered 2026-12-02"
+      "note": "passes bar, 720p 8s, delivered 2026-12-02 | Kaggle copy deprioritized (queued bugged v2 will error, will not rerun)"
     },
     {
       "id": "shot2",
       "type": "T2V",
-      "status": "redo_running",
+      "status": "done",
       "worker": "kaggle",
       "engine": "Kaggle Wan2.1-1.3B",
-      "note": "v3 failed bar (no wall); v4 repushed with wall-dominant prompt"
+      "note": "v4 passes bar, 480p 5s, delivered 2026-12-02"
     },
     {
       "id": "shot3",
@@ -67,8 +67,10 @@
     {
       "id": "shot10",
       "type": "T2V",
-      "status": "pending",
-      "staged": "kaggle/shots/shot10_kernel.py"
+      "status": "running",
+      "staged": "kaggle/shots/shot10_kernel.py",
+      "engine": "Kaggle Wan2.1-1.3B",
+      "note": "v1 pushed 20:42 EET"
     },
     {
       "id": "talk-girl",

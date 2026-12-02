@@ -103,3 +103,8 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 - Shot 2 Kaggle v3 FAILED bar (flat sky, no wall). v4 repushed with wall-dominant prompt, RUNNING.
 - Shot 1 Kaggle v2 still queued (flow_shift bug will error); deprioritized since Flow delivered shot 1 — will NOT push v3; slot goes to shot10/talk next.
 - QUEUE.json updated: shot1=done, shot2=redo_running.
+
+## 2026-12-02 20:42 EET
+- SHOT 2 REDO DONE: v4 wall-dominant prompt passes bar (832x480 5s, Kaggle Wan2.1). Delivered + samples/shot2_border_wall_5s.mp4.
+- Shot10 v1 pushed to Kaggle (freed slot). Shot1 Kaggle deprioritized; queued v2 will error and be ignored.
+- Delivered so far: shots 1, 2, 3, 4, 6, 8, 9. Remaining: 5, 7, 10 (running), talk (MuseTalk staged).
