@@ -88,3 +88,12 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 - Lightning AI signups DISABLED sitewide right now (Google + magic link, verified). Retry tomorrow. Colab = fallback worker 2.
 - Talking test ready: MuseTalk (MIT) kernel TODO - input film/frames/char3_girl.png + film/audio/girl_line_ar-EG.mp3 (7s edge-tts Salma). LatentSync Apache2.0 fallback, Wan2.2-S2V-14B Apache2.0 cinematic.
 - DISPATCHER.md committed: autonomous overnight pipeline, review-gated.
+
+## 7:39 PM - mid-evening state
+- Google Flow ACTIVATED (sekhem Google): onboarding done, Veo 3.1 Lite 10 cr/clip, daily free credits. Megacity shot rendering in project e92868e9-4ba9-4614-8950-c3751396691c (tab 3).
+- Upsampler: shot3 (2s) + shot4 (5s) delivered + clinic clips A+B. Pool still alive.
+- Kaggle: shot2 v3 RUNNING, shot1 v2 queued (will ERROR flow_shift; push v3 from /tmp/kshots/shot1).
+- Clinic sample v1 assembled (14s, /downloads/clinic_sample_v1.mp4, repo samples/) - reported w/ weaknesses (garbled wall text, 480p, edge-tts VO).
+- Control board LIVE: https://z8180.github.io/sekhem-forge/ (docs/index.html, reads film/QUEUE.json). Approve/redo via prefilled wa.me links.
+- DISPATCHER.md: twin system, hybrid count (8 realistic; 4 live), 24/7 target w/ honest 70-80% uptime now.
+- NEXT: pull Flow clip; Kaggle poll/push v3 shot1 + shots 3,10 + talk kernel; Colab worker B; Actions cron dispatcher; board v2 per-shot links.
