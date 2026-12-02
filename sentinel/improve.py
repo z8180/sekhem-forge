@@ -10,7 +10,7 @@ Needs GH_TOKEN (the job token) and the gh CLI."""
 import datetime, json, os, re, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOW_PREFIXES = ('docs/reports/', 'CHANGELOG.md', 'sentinel/test_', 'tools/test_')
+LOW_PREFIXES = ('docs/reports/', 'CHANGELOG.md', 'proposals/')
 DRY = '--dry-run' in sys.argv
 
 
@@ -59,57 +59,66 @@ def p_workflow_permissions():
     return ('improve/workflow-permissions', 'Least-privilege token for workflows that do not write', 'Adds `permissions: contents: read` to workflows that never push or release. Touches workflows, so it needs approval.', changes)
 
 
+BOT = ['-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com']
+
+
+def commit(msg):
+    sh('git', 'add', '-A')
+    sh('git', *BOT, 'commit', '-q', '-m', msg)
+
+
+def revert(paths):
+    for p in paths:
+        if sh('git', 'ls-files', '--error-unmatch', p, check=False).returncode == 0:
+            sh('git', 'checkout', '--', p)
+        elif os.path.exists(os.path.join(ROOT, p)):
+            os.remove(os.path.join(ROOT, p))
+
+
 def main():
-    gens = [p_report, p_workflow_permissions]
-    base = sh('git', 'rev-parse', 'HEAD').stdout.strip()
+    """LOW-risk + green gates: commit straight to main and log in CHANGELOG.
+    Anything else: the diff is saved as proposals/<name>.patch (the job token cannot edit workflows, by GitHub design),
+    an alert is written for the app, and nothing changes until Zizo approves."""
     summary = []
-    for g in gens:
+    for g in (p_report, p_workflow_permissions):
         prop = g()
         if not prop:
             continue
         branch, title, body, changes = prop
-        sh('git', 'checkout', '-q', '-B', branch, base)
+        name = re.sub(r'[^a-z0-9]+', '-', branch.lower()).strip('-')
         for p, c in changes.items():
             os.makedirs(os.path.dirname(os.path.join(ROOT, p)), exist_ok=True)
             open(os.path.join(ROOT, p), 'w').write(c)
-        files = list(changes)
-        level = risk(files)
+        level = risk(list(changes))
         results = gates()
         green = all(ok for _, ok in results)
-        line = f'{title}: risk={level} gates={"green" if green else "RED"} {results}'
+        line = f'{title}: risk={level} gates={"green" if green else "RED"}'
         print(line)
         summary.append(line)
         if DRY:
-            sh('git', 'checkout', '-q', '-f', base)
+            revert(list(changes))
             continue
-        sh('git', 'add', '-A')
-        sh('git', '-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-q', '-m', title)
-        sh('git', 'push', '-q', '-f', 'origin', branch)
-        pr = sh('gh', 'pr', 'create', '--base', 'main', '--head', branch, '--title', title, '--body', f'{body}\n\nRisk: **{level}**. Gates: {"green" if green else "red"}.\n{results}', check=False)
-        if pr.returncode and 'already exists' not in pr.stderr:
-            print(pr.stderr)
-        sh('git', 'checkout', '-q', '-f', 'main')
         if level == 'LOW' and green:
-            sh('git', 'merge', '--squash', branch)
-            sh('git', 'checkout', '-q', 'main')
-            ts = datetime.datetime.utcnow().strftime('%Y-%m-%d %H:%M')
-            sh('git', '-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-q', '-m', f'{title} (auto-merged by improvement loop)')
+            commit(f'{title} (auto-merged by improvement loop)')
             sha = sh('git', 'rev-parse', 'HEAD').stdout.strip()
+            ts = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')
             with open(os.path.join(ROOT, 'CHANGELOG.md'), 'a') as f:
-                f.write(f'- {ts} UTC auto-merged: {title}. Roll back with `git revert {sha[:10]}` or the rollback workflow.\n')
-            sh('git', 'add', 'CHANGELOG.md')
-            sh('git', '-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-q', '-m', 'changelog')
-            sh('gh', 'pr', 'close', branch, '--comment', f'Merged by the loop as {sha[:10]}.', check=False)
-            base = sh('git', 'rev-parse', 'HEAD').stdout.strip()
+                f.write(f'- {ts} UTC auto-merged: {title}. Roll back: rollback workflow with commit {sha[:10]}.\n')
+            commit('changelog')
         else:
+            patch = sh('git', 'diff', 'HEAD').stdout
+            revert(list(changes))
+            os.makedirs(os.path.join(ROOT, 'proposals'), exist_ok=True)
+            open(os.path.join(ROOT, f'proposals/{name}.patch'), 'w').write(patch)
             data = json.load(open(os.path.join(ROOT, 'sentinel/ALERTS.json')))
-            data['alerts'].insert(0, {'id': 'pr-' + re.sub(r'\W', '', branch)[:14] + str(int(time.time()) // 86400), 'ts': int(time.time()), 'level': 'warn', 'msg': f'اقتراح محتاج موافقتك: {title}'})
+            data['alerts'].insert(0, {'id': 'prop-' + name[:30], 'ts': int(time.time()), 'level': 'warn', 'msg': f'اقتراح تحسين محتاج موافقتك: {title}'})
             json.dump(data, open(os.path.join(ROOT, 'sentinel/ALERTS.json'), 'w'), indent=1)
-            sh('git', 'add', 'sentinel/ALERTS.json')
-            sh('git', '-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-q', '-m', 'alert: proposal needs approval')
-            base = sh('git', 'rev-parse', 'HEAD').stdout.strip()
-    if not DRY:
-        sh('git', 'push', '-q', 'origin', 'main')
+            commit(f'proposal awaiting approval: {title}')
+    if not DRY and summary:
+        for _ in range(3):
+            if sh('git', 'push', '-q', 'origin', 'HEAD:main', check=False).returncode == 0:
+                break
+            sh('git', *BOT, 'pull', '--rebase', '-q', 'origin', 'main', check=False)
     print('\n'.join(summary) or 'no proposals')
 
 
