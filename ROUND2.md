@@ -131,3 +131,7 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 
 ## 2026-12-02 23:01 EET
 - FULL CUT v1 DELIVERED: sekhem_forge_ep1_opening_v1.mp4 (51.9s, 832x480, 8.3MB). All 10 shots in shotlist order, title card ends exactly on the rap's first beat drop (1.63s), every cut snapped to the 89 BPM beat grid of Zizo's own track EL EZZA EL AKHEERA (audio extracted from his video message; selfie footage NOT used visually). End card: music credit to Zizo + AI-generated notice. ffmpeg assembly, zero cost.
+
+## 2026-12-02 23:46 EET
+- MuseTalk Kaggle attempts closed (v2-v7). Final diagnosis: Kaggle image is Python 3.13; torch+torchvision pairs with py3.13 wheels start at torch 2.6; mmcv prebuilt wheels stop at torch ~2.5 (and mim itself needed a setuptools fix). Source builds fail. Dependency wall is structural, not fixable by pinning.
+- COLAB PLAN (tomorrow): Colab runs Python 3.12, where torch 2.4.1 cp312 wheels exist and mmcv 2.2.0 has cu121/torch2.4 prebuilt wheels via mim. Kernel script needs one change: torch pin 2.4.1/0.19.1/2.4.1 + cu121 index (already documented in kaggle/shots/musetalk_kernel.py history).
