@@ -195,7 +195,6 @@ def account_module(sc, intake, ev):
         q = intake.get('accounts', {}).get(L, {})
         p = f'ACC-{L}-'
         mfa = q.get('mfa')
-        rank = {'hardware_key': 3, 'passkey': 3, 'authenticator_app': 2, 'sms': 1, 'none': 0}
         attest(p + '01', f'{L}: MFA enabled (app, passkey or key; SMS is weak)', mfa in ('hardware_key', 'passkey', 'authenticator_app'), 'mfa', mfa,
                'Enable an authenticator app, passkey or hardware key.' + (' SMS-only MFA is better than none but can be SIM-swapped.' if mfa == 'sms' else ''))
         attest(p + '02', f'{L}: password manager with unique password', q.get('unique_password_in_manager') is True, 'unique_password_in_manager', q.get('unique_password_in_manager'), 'Use a password manager; one unique password per account.')
