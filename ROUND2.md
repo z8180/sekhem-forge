@@ -1,0 +1,77 @@
+Round 2 state (5:05 PM):
+- Repo /tmp/repo (push to github.com/z8180/sekhem-forge with token file /home/sandbox/.vault/github-token-2ddc96/password; use git push URL with x-access-token, never change remotes). Workflow render.yml inputs: spec, resolution.
+- Round 1 sample /downloads/cine1_ci.mp4 FAILED bar (repetitive neuron clips, no 3D, one text layout, robotic voice). Parent agreed not to send it.
+- Stock downloaded in /downloads/stock (NASA PD): Evolution_of_Galaxies_H264.mp4 (60s), GSFC_20140911_SDO_m11651_Flare.mp4; credits.txt there. NASA search: filenames with spaces break; URL-quote the href. Wikimedia Commons API works (license per file).
+- TODO: more stock (earth, nebula) ; grade stock (gbrp, gold/blue); mix into cine spec bg list (each 2s shot a different clip); 3D shots (character-3d presenter + globe from /downloads/mf/proj/scenes, 40s/s local, better via Actions); layout variants; Arabic TTS HF space test (HF token via vault write-file); chunked parallel long test; delete GitHub token file at end.
+- Parallel workflow render_parallel.yml pushed (prep -> matrix chunks -> stitch); testing with spec_ci at 4K, 1 chunk/job. 8K patch included. Check run result via API.
+- 5:16 PM: render-parallel run 46910445515 (spec_ci, 4K, 3 parallel chunk jobs): prep ok (5m42 mostly slow apt-get), 3 chunk jobs ok in 52-112 s each, stitch in progress (slow apt). TODO: remove `apt-get install ffmpeg` steps from both workflows (ubuntu-latest already has ffmpeg) - saves minutes. After stitch: download artifact "final", verify 2160x3840, then report numbers (only as part of the next sample report).
+- 5:17 apt steps removed and pushed.
+- 5:20 PM user ask (via main): port paid capabilities to free infra: research+test open Arabic TTS (XTTS-v2, F5-TTS, Fish, MMS-TTS/Piper/others; check Arabic support+licence), open video models (LTX, Wan, CogVideoX), Real-ESRGAN/upscalers (CPU on Actions test), free GPU tiers (Kaggle, Colab, HF ZeroGPU) + job distributor across Actions runners and GPU sessions with resume. Honest "equal vs lower than paid". Report only when something passes the bar.
+- 5:21 TTS licence findings (HF API): SWivid/Habibi-TTS (Egyptian specialized, F5 arch) CC-BY-NC-SA-4.0; MAdel121/f5-tts-egyptian-arabic CC-BY-NC-4.0; IbrahimSalah/Arabic-F5-TTS-v2 fair-noncommercial-research; KickItLikeShika/NileTTS-XTTS Apache-2.0 (but XTTS-v2 base is Coqui CPML non-commercial -> unclear). All matter because user wants to sell to clients. edge-tts (Microsoft) is the only commercially-usable path today besides his own recordings. Testing Nile-XTTS quality on Actions CPU (workflow tts_test.yml); needs reference wav (use edge-tts Shakir clip as synthetic reference, NOT user's voice).
+- 5:22 BUG FOUND: parallel run 46910445515 output was 1080p because render_long.py in repo lost VS_RES patch (overwritten by cp). Fixed+pushed, re-dispatched render_parallel (spec_ci, 4K, 1 chunk/job); verify final is 2160x3840. Also tts_test workflow dispatched (Nile-XTTS on CPU); artifact 'tts' has wavs.
+- 5:25 ffmpeg is NOT preinstalled on runner: now FedericoCarboni/setup-ffmpeg@v3 in workflows. tts_test needs coqui-tts[codec]. Both re-dispatched; check runs, tts artifact 'tts'.
+
+## 2026-12-02 5:33 PM update
+- Blender headless works locally and in CI: gold 3D title card, Cycles CPU,
+  track-to camera, DOF, floor reflection. Fixed: missing render call, flat
+  text, framing. 960x540x48 samples x24 frames dispatched.
+- render_parallel resume: per-chunk actions/cache keyed by project content
+  hash (phash) + resolution + range. Fixed duplicate-if YAML bug.
+- tts_test: six added, then torchcodec needed system ffmpeg libs -> pinned
+  torch/torchaudio 2.4.1 instead (soundfile backend, no torchcodec).
+- RVC licenses: code MIT, HuBERT MIT, RMVPE Apache-2.0, pretrained v2 weights
+  UNLICENSED (gray). From-scratch training on his own voice = clean.
+- Azure Speech F0: 0.5M chars/mo neural TTS free, commercial OK, card
+  required at signup (no prepaid). ar-EG Salma/Shakir, no express-as styles,
+  no Arabic HD voices. edge-tts = same voices unofficial.
+- Mixamo: royalty-free incl. commercial films (Adobe FAQ). Poly Haven: CC0
+  verified on their license page.
+- Real-ESRGAN ncnn on 1 CPU (llvmpipe): >120 s for ONE 1080p->4K frame.
+  CPU upscale not viable for video; GPU tier (Kaggle) required.
+- Free GPU research: Kaggle 2xT4 ~30 h/week (phone verification needed);
+  HF ZeroGPU free ~5 min/day (useless); Colab free unreliable.
+- docs/distributor.md: manifest + Actions matrix + Kaggle pool design.
+
+## 5:38 PM
+- 4K parallel VERIFIED: final artifact 2160x3840, 11.5s, Arabic correct
+  (run 46915657918). Saved /downloads/par4k_final.mp4.
+- tts pins: torch/torchaudio 2.4.1 + transformers 4.46.3 + six click spacy.
+- Blender HDRI title improved: dark bg + HDRI reflections via Light Path mix.
+- Character Kian v1 renders (3 expressions, walk, talk); cast = JSON design
+  sheets + shared parametric rig; per-character voice ids; episode pipeline.
+- Poly Haven API keyless (1000 HDRIs); Mixamo royalty-free incl commercial.
+
+## 5:52 PM - CHARGE target
+- Charge Open Movie Library is CC0-1.0 (Blender Studio, extensions.blender.org).
+  Direct CDN .blend downloads (no key): cdn.extensions.blender.org/asset-libraries/charge/
+  616 meshes/71 collections in Scrapyard_Assembled_Exterior alone (166MB).
+- Requires Blender 5.3 (407MB tarball works headless, download.blender.org/release/Blender5.3/).
+- Local probe: industrial alley w/ instanced walls, barrels, fog (0.004), HDRI
+  + warm/cool lights = Charge-like mood confirmed at draft res.
+- blender/scene_charge.py in repo. CI next: switch blender.yml to 5.3 +
+  download assets from CDN, render alley walkthrough (camera dolly 5s).
+
+## 6:02 PM
+- kian_test + title_hdri both SUCCESS on CI. Kian: 8.1s/frame@32sp; title 25s/frame@48sp.
+  Evidence: /downloads/kian_test.mp4, title_hdri.mp4. Reported to main.
+- blender.yml now: bversion input (4.2.3/5.3.0), asset_url + hdri_url CDN inputs.
+- Dispatched: charge_alley (5.3, scrapyard set, dolly 24f), globe_test (24f).
+
+## 2026-12-02 18:35 - AI video generator tests (NEW PRIORITY from main)
+Pivot: Zizo wants minutes-fast AI generation, not slow Blender. Tested Upsampler.com (no signup, no watermark, open models on HF spaces):
+- Wan 2.2 14B T2V: mission-scene prompt -> 832x480@16fps 5s, ~2 min total. CINEMATIC (moon/fog/mountains/figures). /downloads/wan22_14b_mission.mp4
+- LTX 2.5 T2V: rain scene -> 768x512@24fps 5s WITH synchronized audio (mean -24.5dB), <1 min. /downloads/ltx25_rain.mp4
+- Wan 2.2 14B I2V: Kian Blender frame -> 5s animated walk/head-turn, character preserved. HYBRID PIPELINE VALIDATED. /downloads/wan22_i2v_kian.mp4
+Daily allowance ~3 clips (LTX costs 2x). Licenses: Wan Apache 2.0 (clean), LTX <$10M revenue OK, CogVideoX needs free CN registration, HunyuanVideo not EU/UK/SK.
+Web tiers Dec 2026: Flow 50cr/day (best, SynthID only), Dreamina 120/day watermark, PixVerse 30/day no-commercial, Kling dead (10cr/mo), Pika 0 free, Flyne no-signup.
+Kaggle kernel committed: kaggle/wan_t2v_kernel.py (Wan2.1-1.3B on T4). Waiting on his phone-verified Kaggle account.
+scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY env). charge_alley CI succeeded but look is flat, not bar-level; parked.
+
+## 2026-12-02 19:00 - Film Ep1 opening package + Kaggle setup
+- Shot list: film/shotlist_ep1_opening.md (10 shots ~60s, mixed day/dusk/night/interior).
+- 5 reference frames (Upsampler image gen, Z-Image Turbo + Flux 2 Klein 4B): char1 masked lead, char2 engineer, char3 girl, char4 Kian photoreal, shot5 beings alliance. All original designs, bar-passing.
+- 3 I2V shots rendered (Wan 2.2 14B): shot6 masked lead, shot8 girl goggles, shot9 Kian boot-up. All pass. film/clips/.
+- Upsampler daily image allowance: Z-Image exhausted (3), Flux works (2 used). Video allowance still alive after 6 gens total today.
+- Kaggle: saved creds INVALID (401 API, wrong website login). Google SSO path: password accepted, waiting for his phone "Verify it's you" approval. Then create API token in Settings.
+- Lightning AI: 50 free GPU h (80 with phone verify), no card - next scale target. Kaggle ToS: one account per person - no second account.
+- vault: Kaggle login sandbox copies at /home/sandbox/.vault/kaggle-9b773e/ (invalid creds, will refresh after token creation).
