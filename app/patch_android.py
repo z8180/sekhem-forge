@@ -25,7 +25,8 @@ g = root / 'build.gradle'
 t = g.read_text()
 t = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 23', t)
 t = t.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
-t = re.sub(r'(signingConfig\s+signingConfigs\.debug)', r'\1\n            minifyEnabled false\n            shrinkResources false', t, count=1)
+t = re.sub(r'(signingConfig\s*=?\s*signingConfigs\.debug)', r'\1\n            minifyEnabled false\n            shrinkResources false', t, count=1)
 t += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'\n}\n"
 g.write_text(t)
 print(t)
+assert 'minifyEnabled false' in t, 'minify patch did not apply'
