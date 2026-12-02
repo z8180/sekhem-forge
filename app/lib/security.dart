@@ -17,7 +17,7 @@ enum Unlock { ok, wrong, locked }
 
 class Sec {
   static String _hash(String pin, String salt) {
-    var d = utf8.encode('$salt:$pin');
+    List<int> d = utf8.encode('$salt:$pin');
     for (var i = 0; i < 20000; i++) {
       d = sha256.convert(d).bytes;
     }

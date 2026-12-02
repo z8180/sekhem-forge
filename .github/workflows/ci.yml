@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+    paths-ignore: ['sentinel/ALERTS.json']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Lint (ruff)
+        run: pip install ruff==0.8.4 && ruff check sentinel tools --select E9,F --no-cache
+      - name: Unit tests
+        run: python -m unittest discover -s sentinel -p 'test_*.py' -v && python -m unittest discover -s tools -p 'test_*.py' -v
+      - name: Queue validation
+        run: python tools/queuecheck.py
+      - name: Clip quality gate
+        run: python tools/clipcheck.py
+      - name: Defensive audit (no HIGH findings allowed)
+        run: python sentinel/audit.py --history
