@@ -67,3 +67,22 @@ wall-clock. Queue claiming is atomic via status flips in QUEUE.json commits.
 - Lightning AI: 50-80 GPU h, signups disabled today. RETRY DAILY.
 - Colab free T4: twin worker B. STANDING UP.
 - CPU streams (already live): Actions MotionForge stills/camera-motion, titles, TTS, assembly - unlimited for our volume.
+
+## 24/7 generation machine (design target, 2026-12-02 ~19:35, per Zizo)
+Target: something is ALWAYS generating. Staggered free-quota sessions across
+providers, planner refills QUEUE.json, review-gated output, free only, within terms.
+
+Quota math (verified/estimated):
+- Kaggle: ~30 GPU-h/week ÷ ~12 min/shot ≈ 150 shots/week, 2 concurrent.
+- Flow (Veo 3.1 Lite): daily free credits, 10 cr/clip -> ~5 clips/day on this account.
+- Upsampler: daily free pool shared across video models (~6-8 clips/day observed today).
+- Colab free T4: a few GPU-h/day, dynamic, ~10-15 shots/day when available.
+- Lightning (when signup reopens): 50-80 h one-time.
+Duty-cycle plan: Kaggle drains queue 24/7 in 2 slots until weekly quota ends (~day 3-4),
+Colab + Flow + Upsampler cover daily bursts and the post-quota gap. Actions scheduler
+staggers pushes (cron every 2h) so workers never idle while quota exists.
+
+HONEST UPTIME TODAY: ~70-80% of a 24h cycle can have at least one active generation
+stream with the current queue depth; 100% once Colab worker B is up and the cron
+dispatcher exists. Gap closers: Colab worker (today), dispatcher cron (1 workflow),
+Lightning signup (external), Modal signup test, more daily-reset web pools (Flyne test).
