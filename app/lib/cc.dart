@@ -188,7 +188,7 @@ class _ControlTabState extends State<ControlTab> {
           subtitle: Text('${score!['tests']} اختبار، ثغرات عالية ${score!['audit']?['HIGH'] ?? '?'}، متوسطة ${score!['audit']?['MED'] ?? '?'}، هجمات فاتت ${score!['sword']?['MISSED'] ?? '?'}. ${(score!['history'] as List).length > 1 ? 'الاتجاه: ${((score!['history'] as List).last['score'] - (score!['history'] as List)[(score!['history'] as List).length - 2]['score']).toStringAsFixed(1)}' : ''}\nبتقيس فحوصاتنا إحنا بس، مش ضمان أمان.'),
         )),
         const Card(child: Padding(padding: EdgeInsets.all(12), child: Text('التفكير والتنفيذ بيحصلوا عند Instinct مش على الموبايل. الرد مش لحظي: بيوصل بعد دقايق حسب ما الوكيل يقرا الطلب.'))),
-        Wrap(spacing: 8, children: [for (final d in ['عام', 'أمن سيبراني دفاعي', 'استوديو الفيديو', 'بناء أدوات']) ChoiceChip(label: Text(d), selected: domain == d, onSelected: (_) => setState(() => domain = d))]),
+        Wrap(spacing: 8, children: [for (final d in ['عام', 'أمن سيبراني دفاعي', 'استوديو الفيديو', 'بناء أدوات', 'تسويق ومبيعات', 'عمليات الشغل', 'بيانات وأتمتة']) ChoiceChip(label: Text(d), selected: domain == d, onSelected: (_) => setState(() => domain = d))]),
         const SizedBox(height: 8),
         TextField(controller: c, minLines: 3, maxLines: 8, decoration: const InputDecoration(border: OutlineInputBorder(), hintText: 'اكتب المطلوب...')),
         const SizedBox(height: 8),
