@@ -128,3 +128,6 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 - SHOTS 5 + 7 DONE same-night per Zizo: Upsampler parallel pools (Wan 14B + LTX 2.5), I2V from reference frames, both pass bar. ALL 10 SHOTS NOW DELIVERED.
 - Learning: Upsampler separate model allowances enable true parallel generation (2 tabs, 2 models, both finished ~4 min).
 - MuseTalk v6 (torch 2.5.1/cu121) still running on Kaggle.
+
+## 2026-12-02 23:01 EET
+- FULL CUT v1 DELIVERED: sekhem_forge_ep1_opening_v1.mp4 (51.9s, 832x480, 8.3MB). All 10 shots in shotlist order, title card ends exactly on the rap's first beat drop (1.63s), every cut snapped to the 89 BPM beat grid of Zizo's own track EL EZZA EL AKHEERA (audio extracted from his video message; selfie footage NOT used visually). End card: music credit to Zizo + AI-generated notice. ffmpeg assembly, zero cost.
