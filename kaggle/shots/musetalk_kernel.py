@@ -27,7 +27,8 @@ os.chdir("/kaggle/working/MuseTalk")
 run("pip install -q --no-cache-dir openmim diffusers==0.30.2 accelerate==0.28.0 "
     "transformers==4.39.2 huggingface_hub==0.30.2 opencv-python-headless soundfile "
     "librosa einops omegaconf ffmpeg-python 'imageio[ffmpeg]' gdown")
-run("mim install -q mmengine", check=False)
+run("pip install -q -U setuptools pip")
+    run("mim install -q mmengine", check=False)
 r = run('mim install -q "mmcv==2.2.0" "mmdet==3.3.0" "mmpose==1.3.2"', check=False)
 if r.returncode != 0:
     print("MMLAB INSTALL FAILED - dependency wall on this image", flush=True)

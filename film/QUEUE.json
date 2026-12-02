@@ -67,10 +67,10 @@
     {
       "id": "shot10",
       "type": "T2V",
-      "status": "running",
+      "status": "done",
       "staged": "kaggle/shots/shot10_kernel.py",
       "engine": "Kaggle Wan2.1-1.3B",
-      "note": "v1 pushed 20:42 EET"
+      "note": "passes bar, 480p 5s, delivered 2026-12-02"
     },
     {
       "id": "talk-girl",

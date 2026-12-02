@@ -116,3 +116,7 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 ## 2026-12-02 21:26 EET
 - MuseTalk v1 ERROR diagnosed: (a) dataset file path not found under /kaggle/input, (b) requirements.txt numpy pin fails to build on Kaggle's py3.13, (c) download_weights.sh echoes success even though huggingface-cli broke (hub v2 renamed it hf), so no weights landed.
 - v2 pushed: robust os.walk input discovery, modern pins (mmcv 2.2.0/mmdet 3.3.0/mmpose 1.3.2 via mim), pinned huggingface_hub 0.30.2 for working CLI, explicit weight downloads, PYTHONPATH for vendored face_detection. Exits loudly if the MMLab stack won't install (likely failure point: no prebuilt mmcv wheel for Kaggle's torch).
+
+## 2026-12-02 21:44 EET
+- SHOT 10 DONE: passes bar (silhouetted crew overlooking desert, golden hour). Delivered + samples/shot10_overlook_crew_5s.mp4. 8/10 shots delivered; 5 and 7 reserved for Flow Veo tomorrow.
+- MuseTalk v2: input mount path fixed (/kaggle/input/datasets/sekhemforge/...), then mim crashed on py3.13 (pkg_resources ImpImporter). v3 pushed with setuptools upgrade. Next possible wall: no prebuilt mmcv wheel for Kaggle's torch.
