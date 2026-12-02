@@ -80,3 +80,11 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 - Kaggle signed in via Google SSO (sekhemforge), phone verified, API token created, vault "Kaggle" entry updated, CLI verified.
 - Wan2.1-T2V-1.3B kernels: shot1 + shot2 pushed and QUEUED on T4x2.
 - VERIFIED LIMIT: max 2 concurrent GPU batch sessions on free tier. shot3/shot4/shot10 staged in kaggle/shots/, push when slots free.
+
+## 7:09 PM - state handoff
+- Kaggle LIVE (sekhemforge, KGAT token in vault "Kaggle" entry + ~/.kaggle/access_token workspace). Max 2 GPU batch sessions (verified).
+- shot1/shot2 v1 OOM'd (full .to(cuda) on T4); v2 = cpu offload + expandable_segments + 30 steps, QUEUED.
+- shot3/4/10 staged: /tmp/kshots/<shot>/ + repo kaggle/shots/. Push when slots free.
+- Lightning AI signups DISABLED sitewide right now (Google + magic link, verified). Retry tomorrow. Colab = fallback worker 2.
+- Talking test ready: MuseTalk (MIT) kernel TODO - input film/frames/char3_girl.png + film/audio/girl_line_ar-EG.mp3 (7s edge-tts Salma). LatentSync Apache2.0 fallback, Wan2.2-S2V-14B Apache2.0 cinematic.
+- DISPATCHER.md committed: autonomous overnight pipeline, review-gated.
