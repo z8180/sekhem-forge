@@ -1,7 +1,7 @@
 name: ci
 on:
   push:
-    paths-ignore: ['sentinel/ALERTS.json']
+    paths-ignore: ['sentinel/ALERTS.json', 'sentinel/SCORE.json']
   pull_request:
   workflow_dispatch:
 permissions:

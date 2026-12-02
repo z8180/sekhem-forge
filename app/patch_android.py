@@ -3,7 +3,8 @@ root = pathlib.Path(sys.argv[1]) / 'android' / 'app'
 man = root / 'src/main/AndroidManifest.xml'
 m = man.read_text()
 perms = '<uses-permission android:name="android.permission.INTERNET"/>\n<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n'
-m = m.replace('<application', perms + '<application', 1)
+queries = '<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>\n'
+m = m.replace('<application', perms + queries + '<application', 1)
 m = m.replace('<application', '<application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Music Player"', 1)
 m = re.sub(r'android:label="forge"', '', m)
 man.write_text(m)

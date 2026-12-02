@@ -1,7 +1,7 @@
 name: sentinel
 on:
   push:
-    paths-ignore: ['sentinel/ALERTS.json']
+    paths-ignore: ['sentinel/ALERTS.json', 'sentinel/SCORE.json']
   schedule:
     - cron: '17 */3 * * *'
   workflow_dispatch:
@@ -19,11 +19,13 @@ jobs:
         run: python3 sentinel/check.py
       - name: Audit
         run: python3 sentinel/audit.py --history || true
+      - name: Self-score
+        run: python3 sentinel/score.py || true
       - name: Publish alerts
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sentinel/ALERTS.json
+          git add sentinel/ALERTS.json sentinel/SCORE.json
           git diff --cached --quiet || (git commit -m "sentinel: alerts" && for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 3; done)
       - name: Fail on critical
         if: steps.chk.outcome == 'failure'

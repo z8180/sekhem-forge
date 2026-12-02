@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_tts/flutter_tts.dart';
 import 'security.dart';
 import 'notify.dart';
 import 'main.dart' show reauth;
@@ -100,6 +101,22 @@ Future<int> ccPoll() async {
 
 const _label = {'sending': 'بيتبعت', 'sent': 'اتبعت، مستني الرد', 'working': 'شغال عليه', 'needs_approval': 'محتاج موافقتك', 'done': 'خلص', 'failed': 'فشل', 'not_configured': 'مش متضبط'};
 
+final FlutterTts _tts = FlutterTts();
+Future<void> speak(String t) async {
+  await _tts.stop();
+  await _tts.setLanguage(RegExp(r'[\u0600-\u06FF]').hasMatch(t) ? 'ar' : 'en-US');
+  await _tts.speak(t);
+}
+
+Future<Map<String, dynamic>?> fetchScore() async {
+  try {
+    final r = await http.get(Uri.parse('https://raw.githubusercontent.com/z8180/sekhem-forge/main/sentinel/SCORE.json')).timeout(const Duration(seconds: 15));
+    return r.statusCode == 200 ? jsonDecode(utf8.decode(r.bodyBytes)) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
 class ControlTab extends StatefulWidget {
   const ControlTab({super.key});
   @override
@@ -115,11 +132,13 @@ class _ControlTabState extends State<ControlTab> {
   String msg = '';
   bool configured = false;
   Timer? timer;
+  Map<String, dynamic>? score;
 
   @override
   void initState() {
     super.initState();
     load();
+    fetchScore().then((v) { if (mounted) setState(() => score = v); });
     Store.get('cc_repo').then((v) { repo.text = v ?? ''; });
     timer = Timer.periodic(const Duration(seconds: 20), (_) async { await ccPoll(); await load(); });
   }
@@ -163,6 +182,11 @@ class _ControlTabState extends State<ControlTab> {
             ])),
           ],
         ),
+        if (score != null) Card(child: ListTile(
+          leading: Text('${score!['score']}', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+          title: const Text('درجة التقييم الذاتي'),
+          subtitle: Text('${score!['tests']} اختبار، ثغرات عالية ${score!['audit']?['HIGH'] ?? '?'}، متوسطة ${score!['audit']?['MED'] ?? '?'}، هجمات فاتت ${score!['sword']?['MISSED'] ?? '?'}. ${(score!['history'] as List).length > 1 ? 'الاتجاه: ${((score!['history'] as List).last['score'] - (score!['history'] as List)[(score!['history'] as List).length - 2]['score']).toStringAsFixed(1)}' : ''}\nبتقيس فحوصاتنا إحنا بس، مش ضمان أمان.'),
+        )),
         const Card(child: Padding(padding: EdgeInsets.all(12), child: Text('التفكير والتنفيذ بيحصلوا عند Instinct مش على الموبايل. الرد مش لحظي: بيوصل بعد دقايق حسب ما الوكيل يقرا الطلب.'))),
         Wrap(spacing: 8, children: [for (final d in ['عام', 'أمن سيبراني دفاعي', 'استوديو الفيديو', 'بناء أدوات']) ChoiceChip(label: Text(d), selected: domain == d, onSelected: (_) => setState(() => domain = d))]),
         const SizedBox(height: 8),
@@ -179,7 +203,7 @@ class _ControlTabState extends State<ControlTab> {
                 Row(children: [Chip(label: Text(_label['${r['status']}'] ?? '${r['status']}'), backgroundColor: col('${r['status']}').withOpacity(0.25)), const SizedBox(width: 8), Text('${r['d']}  ${'${r['t']}'.substring(0, 16)}', style: const TextStyle(color: Colors.grey, fontSize: 12))]),
                 const SizedBox(height: 6),
                 Text('${r['x']}'),
-                if ('${r['reply']}'.isNotEmpty) ...[const Divider(), SelectableText('${r['reply']}')],
+                if ('${r['reply']}'.isNotEmpty) ...[const Divider(), SelectableText('${r['reply']}'), Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => speak('${r['reply']}'), icon: const Icon(Icons.volume_up), label: const Text('اسمع')))],
                 if ('${r['status']}' == 'needs_approval') ...[
                   const SizedBox(height: 6),
                   if ('${r['ask']}'.isNotEmpty) Text('${r['ask']}', style: const TextStyle(color: Colors.amber)),
