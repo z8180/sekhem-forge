@@ -55,6 +55,7 @@ t.data.bevel_depth = 0.02
 t.data.bevel_resolution = 3
 t.data.size = 1.15
 t.data.materials.append(gold)
+t.rotation_euler = (math.radians(90), 0, 0)
 
 # Subtitle strip
 bpy.ops.object.text_add(location=(0, -0.15, -0.55))
@@ -63,7 +64,8 @@ s.data.body = "C I N E M A T I C   S U I T E"
 s.data.align_x = 'CENTER'
 s.data.size = 0.28
 s.data.extrude = 0.02
-s.data.materials.append(mat_principled("glow", (0.2,0.5,1.0), emit=(0.25,0.55,1.0), estr=6.0))
+s.data.materials.append(mat_principled("glow", (0.2,0.5,1.0), emit=(0.25,0.55,1.0), estr=4.0))
+s.rotation_euler = (math.radians(90), 0, 0)
 
 # Ground plane (subtle reflective)
 bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, -1.0))
@@ -83,25 +85,33 @@ area("fill", (0, -6.0, 1.0), 250, (0.9, 0.9, 1.0), 5.0)
 # Camera with DOF and slow push-in + slight orbit
 camd = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", camd)
 sc.collection.objects.link(cam); sc.camera = cam
-cam.location = (0, -9.5, 0.8); cam.rotation_euler = (math.radians(86), 0, 0)
-camd.lens = 52
+cam.location = (0, -11.0, 2.2)
+tgt = bpy.data.objects.new("target", None)
+tgt.location = (0, 0, 0.1)
+sc.collection.objects.link(tgt)
+con = cam.constraints.new('TRACK_TO')
+con.target = tgt
+con.track_axis = 'TRACK_NEGATIVE_Z'
+con.up_axis = 'UP_Y'
+camd.lens = 35
 camd.dof.use_dof = True
 camd.dof.focus_object = t
-camd.dof.aperture_fstop = 2.2
+camd.dof.aperture_fstop = 3.2
 
 total = FE - FS + 1
 for f in range(FS, FE + 1):
     u = (f - FS) / max(1, total - 1)
     # push-in from 9.5 to 7.2 with a gentle arc
-    d = 9.5 - 2.3 * u
+    d = 11.0 - 2.5 * u
     ang = math.radians(-4 + 8 * u)
-    cam.location = (d * math.sin(ang), -d * math.cos(ang), 0.8 + 0.35 * u)
-    cam.rotation_euler = (math.radians(86 - 2*u), 0, -ang)
+    cam.location = (d * math.sin(ang), -d * math.cos(ang), 2.2 - 0.6 * u)
     cam.keyframe_insert("location", frame=f)
-    cam.keyframe_insert("rotation_euler", frame=f)
     # text rises subtly
     t.location.z = 0.35 + 0.1 * u
     t.keyframe_insert("location", frame=f)
 
 # Cinematic grade via color management
 sc.view_settings.look = 'AgX - Medium High Contrast'
+
+bpy.ops.render.render(animation=True)
+print("RENDER DONE")

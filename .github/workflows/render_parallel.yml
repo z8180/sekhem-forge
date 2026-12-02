@@ -65,8 +65,7 @@ jobs:
           path: out
           key: vs-${{ needs.prep.outputs.phash }}-${{ inputs.resolution }}-${{ matrix.range }}
       - name: patch 8K preset
-        if: contains(inputs.resolution, '8k')
-        if: steps.chunkcache.outputs.cache-hit != 'true'
+        if: contains(inputs.resolution, '8k') && steps.chunkcache.outputs.cache-hit != 'true'
         run: |
           for f in node_modules/hyperframes/dist/chunk-*.js; do sed -i 's/"portrait-4k": { width: 2160, height: 3840 },/"portrait-4k": { width: 2160, height: 3840 }, "portrait-8k": { width: 4320, height: 7680 },/' $f; done
       - if: steps.chunkcache.outputs.cache-hit != 'true'
