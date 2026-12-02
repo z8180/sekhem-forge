@@ -1,6 +1,6 @@
 {
- "score": 85.8,
- "tests": 47,
+ "score": 85.6,
+ "tests": 49,
  "suites_failed": 0,
  "sword": {
   "CAUGHT": 25,
@@ -10,10 +10,10 @@
  "audit": {
   "HIGH": 0,
   "MED": 2,
-  "LOW": 31,
+  "LOW": 32,
   "INFO": 0
  },
- "t": "2026-12-02T20:01:11Z",
+ "t": "2026-12-02T20:08:00Z",
  "history": [
   {
    "t": "2026-12-02T20:00:36Z",
@@ -22,6 +22,10 @@
   {
    "t": "2026-12-02T20:01:11Z",
    "score": 85.8
+  },
+  {
+   "t": "2026-12-02T20:08:00Z",
+   "score": 85.6
   }
  ],
  "note": "Measures our own checks. Not proof of security."
