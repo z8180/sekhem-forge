@@ -10,7 +10,8 @@ Needs GH_TOKEN (the job token) and the gh CLI."""
 import datetime, json, os, re, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOW_PREFIXES = ('docs/reports/', 'CHANGELOG.md', 'proposals/')
+LOW_PREFIXES = ('docs/reports/', 'CHANGELOG.md', 'proposals/', 'intel/cases.json', 'intel/cycles/', 'intel/LEARNED.md',
+                'intel/POSTURE.md', 'intel/posture.jsonl')
 DRY = '--dry-run' in sys.argv
 
 
@@ -47,6 +48,36 @@ def p_report():
     return (f'improve/report-{day}', f'Audit report {day}', 'Weekly defensive audit summary. Docs only.', {f'docs/reports/audit-{day}.md': body})
 
 
+def _intel():
+    sh(sys.executable, 'sentinel/intel.py', check=False)
+    ch = {}
+    for line in sh('git', 'status', '--porcelain', '--', 'intel', check=False).stdout.splitlines():
+        p = line[3:].strip()
+        if p.endswith('/'):
+            for r, _, fs in os.walk(os.path.join(ROOT, p)):
+                for f in fs:
+                    q = os.path.relpath(os.path.join(r, f), ROOT)
+                    ch[q] = open(os.path.join(ROOT, q)).read()
+        else:
+            ch[p] = open(os.path.join(ROOT, p)).read()
+    return ch
+
+
+def p_intel():
+    day = datetime.date.today().isoformat()
+    ch = _intel()
+    low = {k: v for k, v in ch.items() if k != 'intel/pending.json'}
+    return (f'improve/intel-{day}', f'Threat-intel cycle {day}', 'New regression cases from public advisories mapped to our assets.', low) if low else None
+
+
+def p_intel_pending():
+    p = os.path.join(ROOT, 'intel/pending.json')
+    if not os.path.exists(p) or not json.load(open(p)):
+        return None
+    n = len(json.load(open(p)))
+    return ('improve/intel-findings', f'Intel finding needs your decision ({n} open)', 'A newly published issue class matches code in this repo. Review intel/pending.json.', {'intel/pending.json': open(p).read()})
+
+
 def p_workflow_permissions():
     changes = {}
     for f in sorted(os.listdir(os.path.join(ROOT, '.github/workflows'))):
@@ -80,7 +111,7 @@ def main():
     Anything else: the diff is saved as proposals/<name>.patch (the job token cannot edit workflows, by GitHub design),
     an alert is written for the app, and nothing changes until Zizo approves."""
     summary = []
-    for g in (p_report, p_workflow_permissions):
+    for g in (p_report, p_intel, p_intel_pending, p_workflow_permissions):
         prop = g()
         if not prop:
             continue
