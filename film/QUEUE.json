@@ -7,7 +7,7 @@
       "status": "done",
       "worker": "kaggle",
       "engine": "Google Flow Veo 3.1 Lite",
-      "note": "passes bar, 720p 8s, delivered 2026-12-02 | Kaggle copy deprioritized (queued bugged v2 will error, will not rerun)"
+      "note": "passes bar, 720p 8s, delivered 2026-12-02 | Kaggle copy deprioritized (queued bugged v2 will error, will not rerun) | Kaggle v2 ERRORed as expected (flow_shift), ignored"
     },
     {
       "id": "shot2",
