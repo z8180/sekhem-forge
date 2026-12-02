@@ -1,0 +1,79 @@
+name: render-parallel
+on:
+  workflow_dispatch:
+    inputs:
+      spec: {description: "spec file", default: "spec_cine.json"}
+      resolution: {description: "empty=1080p | portrait-4k | portrait-8k", default: "portrait-4k"}
+      chunks_per_job: {description: "5 s chunks per job", default: "4"}
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      name: ${{ steps.m.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm install && pip install edge-tts faster-whisper numpy
+      - run: python3 vstudio.py make "${{ inputs.spec }}" --budget 0
+      - id: m
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json,glob,math,os
+          spec=json.load(open("${{ inputs.spec }}")); n=spec["name"]
+          d=float(open(glob.glob(f"projects/{n}/v*/dur.txt")[0]).read()); c=math.ceil(d/5); k=int("${{ inputs.chunks_per_job }}")
+          m=[f"{i}-{min(c-1,i+k-1)}" for i in range(0,c,k)]
+          print("matrix="+json.dumps({"range":m})); print("name="+n)
+          PY
+      - run: tar --exclude=node_modules --exclude=renders -czf proj.tgz projects
+      - uses: actions/upload-artifact@v4
+        with: {name: proj, path: proj.tgz}
+  render:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && npm install
+      - uses: actions/download-artifact@v4
+        with: {name: proj}
+      - run: tar -xzf proj.tgz && for s in projects/*/v*/scene; do ln -sfn "$GITHUB_WORKSPACE/node_modules" $s/node_modules; done
+      - name: patch 8K preset
+        if: contains(inputs.resolution, '8k')
+        run: |
+          for f in node_modules/hyperframes/dist/chunk-*.js; do sed -i 's/"portrait-4k": { width: 2160, height: 3840 },/"portrait-4k": { width: 2160, height: 3840 }, "portrait-8k": { width: 4320, height: 7680 },/' $f; done
+      - env: {VS_RES: "${{ inputs.resolution }}"}
+        run: python3 vstudio.py make "${{ inputs.spec }}" --only "${{ matrix.range }}" --no-stitch
+      - run: mkdir -p out && for f in projects/*/v*/scene/renders/chunk_*.mp4; do cp "$f" out/; done
+      - uses: actions/upload-artifact@v4
+        with: {name: "chunks-${{ matrix.range }}", path: out/*.mp4}
+  stitch:
+    needs: [prep, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && npm install
+      - uses: actions/download-artifact@v4
+        with: {name: proj}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "chunks-*", path: chunks, merge-multiple: true}
+      - run: |
+          tar -xzf proj.tgz
+          for s in projects/*/v*/scene; do ln -sfn "$GITHUB_WORKSPACE/node_modules" $s/node_modules; mkdir -p $s/renders; cp chunks/*.mp4 $s/renders/; done
+          python3 vstudio.py make "${{ inputs.spec }}"
+          ls -la projects/*/v*/video.mp4
+      - uses: actions/upload-artifact@v4
+        with: {name: final, path: projects/**/video.mp4}

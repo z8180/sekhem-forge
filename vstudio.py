@@ -9,7 +9,7 @@ def run(c,**k): return subprocess.run(c,check=True,**k)
 def version_dir(name):
     base=os.path.join(H,'projects',name); os.makedirs(base,exist_ok=True)
     vs=sorted(glob.glob(base+'/v*')); return vs
-def make(specp,budget):
+def make(specp,budget,only='',nostitch=False):
     spec=json.load(open(specp)); name=spec['name']
     vs=version_dir(name)
     # resume: reuse last unfinished version, else new
@@ -83,9 +83,13 @@ def make(specp,budget):
     dur=float(open(cur+'/dur.txt').read())
     cmd=[sys.executable,H+'/render_long.py',scene,str(dur),'--chunk','5','--budget',str(budget),'--voice',scene+'/assets/voice.mp3','--out',cur+'/video.mp4']
     if spec.get('music'): cmd+=['--music',spec['music']]
+    if only: cmd+=['--only',only]
+    if nostitch: cmd+=['--no-stitch']
     run(cmd)
     if os.path.exists(cur+'/video.mp4'):
         open(cur+'/credits.txt','w').write('\n'.join(spec.get('credits',['(add credits for every clip/music used)'])))
         print('VERSION READY',cur+'/video.mp4')
 if __name__=='__main__':
-    if sys.argv[1]=='make': make(sys.argv[2],float(sys.argv[sys.argv.index('--budget')+1]) if '--budget' in sys.argv else 1e9)
+    if sys.argv[1]=='make':
+        g=lambda k,d='': sys.argv[sys.argv.index(k)+1] if k in sys.argv else d
+        make(sys.argv[2],float(g('--budget',1e9)),g('--only'),'--no-stitch' in sys.argv)
