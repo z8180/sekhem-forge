@@ -26,9 +26,28 @@ sc.render.filepath = os.path.join(OUT, "f_")
 # World: near-black with a faint cold blue
 w = bpy.data.worlds.new("W"); sc.world = w
 w.use_nodes = True
-bg = w.node_tree.nodes["Background"]
-bg.inputs[0].default_value = (0.004, 0.006, 0.012, 1.0)
-bg.inputs[1].default_value = 1.0
+nt = w.node_tree
+bg = nt.nodes["Background"]
+bg.inputs[1].default_value = 0.35
+import os as _os
+hdri = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "env_1k.hdr")
+if _os.path.exists(hdri):
+    env = nt.nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(hdri)
+    bg.inputs[1].default_value = 0.6
+    dark = nt.nodes.new("ShaderNodeBackground")
+    dark.inputs[0].default_value = (0.004, 0.006, 0.012, 1.0)
+    dark.inputs[1].default_value = 1.0
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(env.outputs["Color"], bg.inputs["Color"])
+    nt.links.new(bg.outputs[0], mix.inputs[1])
+    nt.links.new(dark.outputs[0], mix.inputs[2])
+    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0])
+    out = nt.nodes.get("World Output")
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+else:
+    bg.inputs[0].default_value = (0.004, 0.006, 0.012, 1.0)
 
 def mat_principled(name, color, metallic=0.0, rough=0.4, emit=None, estr=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -78,7 +97,7 @@ def area(name, loc, energy, color, size):
     sc.collection.objects.link(o)
     return o
 
-area("key", (4.5, -3.0, 6.0), 900, (1.0, 0.62, 0.32), 4.0)
+area("key", (4.5, -3.0, 6.0), 700, (1.0, 0.62, 0.32), 4.0)
 area("rim", (-5.0, 2.5, 4.0), 1100, (0.25, 0.5, 1.0), 3.0)
 area("fill", (0, -6.0, 1.0), 250, (0.9, 0.9, 1.0), 5.0)
 

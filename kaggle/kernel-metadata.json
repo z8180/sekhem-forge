@@ -1,0 +1,14 @@
+{
+  "id": "KAGGLE_USERNAME/sekhem-forge-esrgan",
+  "title": "sekhem-forge-esrgan",
+  "code_file": "esrgan_kernel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
