@@ -15,7 +15,7 @@ for i in range(n):
     if a.only and not (int(a.only.split('-')[0])<=i<=int(a.only.split('-')[1])): continue
     if time.time()-t0>a.budget: print(f'PAUSED at chunk {i}/{n}; re-run to resume'); sys.exit(0)
     if os.path.exists(lock): os.remove(lock)
-    r=subprocess.run(['npx','hyperframes','render','--start',str(s),'--end',str(e),'-o',p],cwd=a.scene,capture_output=True,text=True)
+    r=subprocess.run(['npx','hyperframes','render','--start',str(s),'--end',str(e),'-o',p]+(['--resolution',os.environ['VS_RES']] if os.environ.get('VS_RES') else []),cwd=a.scene,capture_output=True,text=True)
     if r.returncode or not os.path.exists(p): print('chunk failed',i,r.stdout[-300:]); sys.exit(1)
     print(f'chunk {i+1}/{n} ok {time.time()-t0:.0f}s')
 if a.no_stitch: print('CHUNKS DONE'); sys.exit(0)
