@@ -34,8 +34,10 @@
     {
       "id": "shot5",
       "type": "I2V",
-      "status": "pending",
-      "frame": "film/frames/shot5_beings.png"
+      "status": "running",
+      "frame": "film/frames/shot5_beings.png",
+      "engine": "Upsampler Wan 2.2 14B I2V",
+      "note": "started 22:48 EET"
     },
     {
       "id": "shot6",
@@ -47,8 +49,10 @@
     {
       "id": "shot7",
       "type": "I2V",
-      "status": "pending",
-      "frame": "film/frames/char2_engineer.png"
+      "status": "running",
+      "frame": "film/frames/char2_engineer.png",
+      "engine": "Upsampler LTX 2.5 I2V (parallel allowance pool)",
+      "note": "started 22:49 EET"
     },
     {
       "id": "shot8",
