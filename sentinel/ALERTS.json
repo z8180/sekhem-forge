@@ -1,6 +1,12 @@
 {
  "alerts": [
   {
+   "id": "prop-improve-workflow-permissions",
+   "ts": 1796237247,
+   "level": "warn",
+   "msg": "\u0627\u0642\u062a\u0631\u0627\u062d \u062a\u062d\u0633\u064a\u0646 \u0645\u062d\u062a\u0627\u062c \u0645\u0648\u0627\u0641\u0642\u062a\u0643: Least-privilege token for workflows that do not write"
+  },
+  {
    "id": "prop-improve-intel-findings",
    "ts": 1796237246,
    "level": "warn",
