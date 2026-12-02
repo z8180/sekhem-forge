@@ -97,3 +97,9 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 - Control board LIVE: https://z8180.github.io/sekhem-forge/ (docs/index.html, reads film/QUEUE.json). Approve/redo via prefilled wa.me links.
 - DISPATCHER.md: twin system, hybrid count (8 realistic; 4 live), 24/7 target w/ honest 70-80% uptime now.
 - NEXT: pull Flow clip; Kaggle poll/push v3 shot1 + shots 3,10 + talk kernel; Colab worker B; Actions cron dispatcher; board v2 per-shot links.
+
+## 2026-12-02 19:53 EET
+- SHOT 1 DONE via Google Flow (Veo 3.1 Lite): 8s 720p desert megacity, passes bar, delivered to user. Saved to samples/shot1_megacity_veo_8s.mp4.
+- Shot 2 Kaggle v3 FAILED bar (flat sky, no wall). v4 repushed with wall-dominant prompt, RUNNING.
+- Shot 1 Kaggle v2 still queued (flow_shift bug will error); deprioritized since Flow delivered shot 1 — will NOT push v3; slot goes to shot10/talk next.
+- QUEUE.json updated: shot1=done, shot2=redo_running.
