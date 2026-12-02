@@ -75,3 +75,8 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 - Kaggle: saved creds INVALID (401 API, wrong website login). Google SSO path: password accepted, waiting for his phone "Verify it's you" approval. Then create API token in Settings.
 - Lightning AI: 50 free GPU h (80 with phone verify), no card - next scale target. Kaggle ToS: one account per person - no second account.
 - vault: Kaggle login sandbox copies at /home/sandbox/.vault/kaggle-9b773e/ (invalid creds, will refresh after token creation).
+
+## 7:04 PM - Kaggle GPU live
+- Kaggle signed in via Google SSO (sekhemforge), phone verified, API token created, vault "Kaggle" entry updated, CLI verified.
+- Wan2.1-T2V-1.3B kernels: shot1 + shot2 pushed and QUEUED on T4x2.
+- VERIFIED LIMIT: max 2 concurrent GPU batch sessions on free tier. shot3/shot4/shot10 staged in kaggle/shots/, push when slots free.
