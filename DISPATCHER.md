@@ -37,3 +37,15 @@ without Zizo's explicit approval. The pipeline ends at "ready for review".
 - Kaggle Wan2.1-T2V-1.3B, T4, 832x480 81f: model download ~? min, gen ~? min (first runs in progress)
 - Actions CPU MotionForge 1080p: ~7 s render per 1 s video (verified)
 - Upsampler Wan 14B: ~2 min per 5 s shot (verified)
+
+## Dual-system update (2026-12-02 19:20, per Zizo)
+Two named parallel workers share every batch:
+- WORKER A: Kaggle - 2 concurrent GPU batch sessions, ~30 h/week. Runs the Wan shot kernels.
+- WORKER B: Colab free T4 - interactive notebook worker running the SAME kernel code
+  (kaggle/shots/*.py runs unmodified in Colab; output saved to Drive or release assets).
+- WORKER C (opportunistic web): Upsampler free daily clips via cloud browser (~2 min/shot).
+- CPU workers: GitHub Actions (MotionForge stills, titles, assembly, TTS) - always parallel.
+
+Work sharing: film/QUEUE.json lists pending shots with status (pending/claimed/done).
+Each worker claims the next pending shot, writes its clip to film/clips/, marks done.
+Overnight batch: planner refills QUEUE.json from the episode spec; workers drain it.
