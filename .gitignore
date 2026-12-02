@@ -11,3 +11,5 @@ frames_globe/
 node_modules
 projects
 sentinel/sword_history.jsonl
+assessor/history.jsonl
+sentinel/sword_history.jsonl
