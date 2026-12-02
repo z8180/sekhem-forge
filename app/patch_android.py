@@ -4,7 +4,7 @@ man = root / 'src/main/AndroidManifest.xml'
 m = man.read_text()
 perms = '<uses-permission android:name="android.permission.INTERNET"/>\n<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n'
 m = m.replace('<application', perms + '<application', 1)
-m = m.replace('<application', '<application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Sekhem Forge"', 1)
+m = m.replace('<application', '<application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Music Player"', 1)
 m = re.sub(r'android:label="forge"', '', m)
 man.write_text(m)
 for f in glob.glob(str(root / 'src/main/kotlin/**/MainActivity.kt'), recursive=True):

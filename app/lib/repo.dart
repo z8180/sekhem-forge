@@ -32,6 +32,7 @@ Future<List<String>> runChecks({bool quiet = false}) async {
   }
 
   try {
+    try { await pollInbox(); } catch (_) {}
     final shots = await fetchShots();
     final prevRaw = await Store.get('snap_queue');
     final now = {for (final s in shots) s['id'].toString(): s['status'].toString()};
@@ -92,4 +93,26 @@ Future<List<String>> runChecks({bool quiet = false}) async {
   } catch (_) {}
   await Store.set('last_check', DateTime.now().toIso8601String());
   return out;
+}
+
+/// Private inbox: a URL plus read-only token the user types into the app. Both live only in encrypted storage on this phone.
+/// Expected JSON: {"messages":[{"id":"..","l":"info|warn|high","m":"text"}]}. Anything unreadable is ignored.
+Future<int> pollInbox() async {
+  final url = await Store.get('inbox_url');
+  final tok = await Store.get('inbox_token');
+  if (url == null || url.isEmpty || !url.startsWith('https://')) return 0;
+  final r = await http.get(Uri.parse(url), headers: {'Accept': 'application/json', 'Cache-Control': 'no-cache', if (tok != null && tok.isNotEmpty) 'Authorization': 'Bearer $tok'}).timeout(const Duration(seconds: 20));
+  if (r.statusCode != 200) return 0;
+  final seen = (await Store.get('inbox_seen') ?? '').split(',').where((x) => x.isNotEmpty).toSet();
+  var n = 0;
+  for (final m in ((jsonDecode(utf8.decode(r.bodyBytes))['messages'] as List?) ?? const [])) {
+    final id = '${m['id']}';
+    if (id.isEmpty || seen.contains(id)) continue;
+    seen.add(id);
+    n++;
+    await Sec.log('${m['l']}' == 'info' || '${m['l']}' == 'warn' || '${m['l']}' == 'high' ? '${m['l']}' : 'info', '${m['m']}');
+  }
+  await Store.set('inbox_seen', seen.toList().reversed.take(200).join(','));
+  if (n > 0) await notify('', '');
+  return n;
 }

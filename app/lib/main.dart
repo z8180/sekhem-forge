@@ -17,7 +17,7 @@ class ForgeApp extends StatelessWidget {
   const ForgeApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Sekhem Forge',
+        title: 'Music Player',
         debugShowCheckedModeBanner: false,
         locale: const Locale('ar'),
         builder: (c, w) => Directionality(textDirection: TextDirection.rtl, child: w!),
@@ -39,6 +39,7 @@ class Gate extends StatefulWidget {
 class _GateState extends State<Gate> with WidgetsBindingObserver {
   bool? hasPin;
   bool unlocked = false;
+  bool covered = true;
   @override
   void initState() {
     super.initState();
@@ -54,12 +55,13 @@ class _GateState extends State<Gate> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
-    if (s == AppLifecycleState.paused && unlocked) setState(() => unlocked = false);
+    if (s == AppLifecycleState.paused) setState(() { unlocked = false; covered = true; });
   }
 
   @override
   Widget build(BuildContext context) {
     if (hasPin == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (covered && !unlocked) return CoverScreen(onOpen: () => setState(() => covered = false));
     if (unlocked) return const Home();
     return LockScreen(
       setup: !hasPin!,
@@ -170,13 +172,14 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('سخيم فورج')),
-        body: [const ChatTab(), const QueueTab(), const SecurityTab(), const MobileTab(), const ScopeTab()][i],
+        body: [const ChatTab(), const QueueTab(), const SecurityTab(), const MobileTab(), const ScopeTab(), const InboxTab()][i],
         bottomNavigationBar: NavigationBar(selectedIndex: i, onDestinationSelected: (v) => setState(() => i = v), destinations: const [
           NavigationDestination(icon: Icon(Icons.chat_bubble_outline), label: 'طلب'),
           NavigationDestination(icon: Icon(Icons.movie_outlined), label: 'القايمة'),
           NavigationDestination(icon: Icon(Icons.shield_outlined), label: 'الأمان'),
           NavigationDestination(icon: Icon(Icons.phone_android), label: 'موبايل'),
           NavigationDestination(icon: Icon(Icons.assignment_turned_in_outlined), label: 'النطاق'),
+          NavigationDestination(icon: Icon(Icons.inbox_outlined), label: 'الوارد'),
         ]),
       );
 }
