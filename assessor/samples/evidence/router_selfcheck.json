@@ -1,0 +1,1 @@
+{"home": {"gateway": "192.168.1.1", "open_gateway_ports": [80, 443, 23], "wifi_security": "WPA2", "admin_http_only": false}}

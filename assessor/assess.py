@@ -202,7 +202,7 @@ def exec_summary():
 def report(scope, out):
     c = counts()
     meta = [('Client', scope['client']), ('Authorized by', scope['authorized_by']), ('Date', scope['date']),
-            ('Web scope', ', '.join(scope.get('web', [])) or 'none'), ('Repository scope', f"local copy of {scope.get('repo_path')}"),
+            ('Web scope', ', '.join(scope.get('web', [])) or 'none')] + ([('Repository scope', f"local copy of {scope.get('repo_path')}")] if scope.get('repo_path') != 'n/a' else []) + [
             ('Results', ', '.join(f'{k} {v}' for k, v in sorted(c.items())))]
     L = ['# Security assessment report (DRAFT, not for release before the owner approves)', ''] + [f'- **{k}:** {v}' for k, v in meta]
     L += ['', '## Executive summary', ''] + [f'{x}\n' for x in exec_summary()]

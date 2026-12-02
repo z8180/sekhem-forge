@@ -1,0 +1,5 @@
+{"_note": "SYNTHETIC demo answers, not real measurements.",
+ "routers": {"home": {"wifi_security": "WPA2-PSK", "default_admin_credentials_changed": true, "wps_enabled": true, "remote_admin_enabled": false, "upnp_enabled": true, "firmware_date": "2025-03-01", "guest_or_iot_separated": false}},
+ "networks": {"home": {"port_forwards": [{"port": 3389, "to": "192.168.1.20"}, {"port": 443, "to": "192.168.1.30"}], "device_inventory": false, "remote_access_via_vpn": false, "secure_dns": true}},
+ "mobiles": {"phone": {"os_patch_date": "2026-08-01", "lock_pin_length": 4, "encrypted": true, "backup_enabled": true, "permissions_reviewed_days": 200, "unknown_sources_off": true, "remote_wipe": true, "store_protection": true}},
+ "accounts": {"email-main": {"mfa": "sms", "unique_password_in_manager": true, "recovery_reviewed": false}, "social": {"mfa": "authenticator_app", "unique_password_in_manager": true, "recovery_reviewed": true}}}

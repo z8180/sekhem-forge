@@ -1,0 +1,4 @@
+{"client": "SAMPLE ENGAGEMENT (demo data, owner's own assets)",
+ "authorization": {"reference": "SAMPLE-SELF-2026-12-02", "signed_by": "Zizo Vayx (owner)", "signed_date": "2026-12-02", "expires": "2027-12-02"},
+ "web": ["https://z8180.github.io/sekhem-forge/"],
+ "routers": [{"label": "home"}], "networks": [{"label": "home"}], "mobiles": [{"label": "phone"}], "accounts": [{"label": "email-main", "breach_check_consent": true}, {"label": "social", "breach_check_consent": false}]}
