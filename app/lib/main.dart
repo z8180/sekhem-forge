@@ -5,6 +5,7 @@ import 'bg.dart';
 import 'notify.dart';
 import 'repo.dart';
 import 'security.dart';
+import 'tabs2.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -169,11 +170,13 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('سخيم فورج')),
-        body: [const ChatTab(), const QueueTab(), const SecurityTab()][i],
+        body: [const ChatTab(), const QueueTab(), const SecurityTab(), const MobileTab(), const ScopeTab()][i],
         bottomNavigationBar: NavigationBar(selectedIndex: i, onDestinationSelected: (v) => setState(() => i = v), destinations: const [
           NavigationDestination(icon: Icon(Icons.chat_bubble_outline), label: 'طلب'),
           NavigationDestination(icon: Icon(Icons.movie_outlined), label: 'القايمة'),
           NavigationDestination(icon: Icon(Icons.shield_outlined), label: 'الأمان'),
+          NavigationDestination(icon: Icon(Icons.phone_android), label: 'موبايل'),
+          NavigationDestination(icon: Icon(Icons.assignment_turned_in_outlined), label: 'النطاق'),
         ]),
       );
 }
