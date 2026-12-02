@@ -112,3 +112,7 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 ## 2026-12-02 21:02 EET
 - Shot1 Kaggle v2 ERRORed as expected (flow_shift bug) — ignored, shot 1 delivered via Flow.
 - MuseTalk talk test v1 pushed to Kaggle (both GPU slots now busy: shot10 + talk).
+
+## 2026-12-02 21:26 EET
+- MuseTalk v1 ERROR diagnosed: (a) dataset file path not found under /kaggle/input, (b) requirements.txt numpy pin fails to build on Kaggle's py3.13, (c) download_weights.sh echoes success even though huggingface-cli broke (hub v2 renamed it hf), so no weights landed.
+- v2 pushed: robust os.walk input discovery, modern pins (mmcv 2.2.0/mmdet 3.3.0/mmpose 1.3.2 via mim), pinned huggingface_hub 0.30.2 for working CLI, explicit weight downloads, PYTHONPATH for vendored face_detection. Exits loudly if the MMLab stack won't install (likely failure point: no prebuilt mmcv wheel for Kaggle's torch).
