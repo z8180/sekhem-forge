@@ -26,7 +26,7 @@ jobs:
         working-directory: build_app
         run: |
           flutter pub get
-          flutter build apk --release
+          flutter build apk --release --no-shrink
       - name: Sign
         env:
           KS_B64: ${{ secrets.FORGE_KEYSTORE_B64 }}

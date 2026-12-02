@@ -4,7 +4,7 @@
   "canary/passwords_backup.txt": "040d69a146c5f2005d9e99d66ae0359692bc1ac47e49e31e82a321c98b33af12"
  },
  "workflows": {
-  ".github/workflows/app.yml": "4a0c6771e3b0e90535965297182c89d4e3fb41b7597c14fba8b932b9c953f57f",
+  ".github/workflows/app.yml": "c4d415736940a9ac390ad048c2dd3aa7193ccc678dadc05ea301433be25920cb",
   ".github/workflows/blender.yml": "91f0102213e3f3416d614127d6c50839bfb2348838d39db7bc970ff1844496f7",
   ".github/workflows/ci.yml": "1237c660f359f300e00d56bb2d0322a3fc356b1dc885c0e804c887b965ec9e5e",
   ".github/workflows/improve.yml": "2c4293b51f4e13977d69e712c592e7d0465da749e6485a78c90c50f8c72d6776",
