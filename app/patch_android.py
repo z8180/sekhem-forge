@@ -21,6 +21,12 @@ class MainActivity : FlutterFragmentActivity() {
     }
 }
 ''')
+# local_auth shows its prompt through androidx.biometric, which needs an AppCompat theme on the activity
+for sf in glob.glob(str(root / 'src/main/res/values*/styles.xml')):
+    st = pathlib.Path(sf).read_text()
+    st2 = re.sub(r'parent="@android:style/Theme\.[A-Za-z.]*"', 'parent="Theme.AppCompat.Light.NoActionBar"', st)
+    pathlib.Path(sf).write_text(st2)
+    print('styles patched', sf, st != st2)
 g = root / 'build.gradle'
 t = g.read_text()
 t = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 23', t)

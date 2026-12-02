@@ -75,13 +75,31 @@ class Sec {
     return Unlock.wrong;
   }
 
+  static bool authBusy = false;
+  static String bioError = '';
+
+  /// Seconds the app stays unlocked after leaving it. -1 = never auto-lock, 0 = lock at once. Default 60.
+  static Future<int> grace() async => int.tryParse(await Store.get('grace') ?? '') ?? 60;
+  static Future<void> setGrace(int s) => Store.set('grace', '$s');
+  static Future<bool> bioEnabled() async => (await Store.get('bio_off')) != '1';
+  static Future<void> setBio(bool on) => on ? Store.del('bio_off') : Store.set('bio_off', '1');
+
   static Future<bool> biometric() async {
+    bioError = '';
+    if (!await bioEnabled()) return false;
+    authBusy = true;
     try {
       final a = LocalAuthentication();
-      if (!await a.isDeviceSupported()) return false;
-      return await a.authenticate(localizedReason: 'افتح سخيم فورج');
-    } catch (_) {
+      if (!await a.isDeviceSupported()) { bioError = 'الجهاز مش داعم البصمة أو القفل'; return false; }
+      if ((await a.getAvailableBiometrics()).isEmpty) { bioError = 'مفيش بصمة مسجلة في الموبايل (سجلها من إعدادات الموبايل)'; return false; }
+      final ok = await a.authenticate(localizedReason: 'افتح التطبيق', options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true));
+      if (!ok) bioError = 'البصمة اتلغت';
+      return ok;
+    } catch (e) {
+      bioError = 'البصمة فشلت: ${e.toString().split(',').first}';
       return false;
+    } finally {
+      authBusy = false;
     }
   }
 

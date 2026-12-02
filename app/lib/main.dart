@@ -53,9 +53,18 @@ class _GateState extends State<Gate> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  DateTime? leftAt;
   @override
-  void didChangeAppLifecycleState(AppLifecycleState s) {
-    if (s == AppLifecycleState.paused) setState(() { unlocked = false; covered = true; });
+  void didChangeAppLifecycleState(AppLifecycleState s) async {
+    if (Sec.authBusy) return; // the system fingerprint prompt pauses the app; do not lock because of it
+    if (s == AppLifecycleState.paused || s == AppLifecycleState.inactive) {
+      leftAt ??= DateTime.now();
+    } else if (s == AppLifecycleState.resumed && leftAt != null) {
+      final g = await Sec.grace();
+      final away = DateTime.now().difference(leftAt!).inSeconds;
+      leftAt = null;
+      if (unlocked && g >= 0 && away >= g) setState(() { unlocked = false; covered = true; });
+    }
   }
 
   @override
@@ -99,7 +108,7 @@ class _LockScreenState extends State<LockScreen> {
 
   Future<void> bio() async {
     if (await Sec.lockedSeconds() > 0) return;
-    if (await Sec.biometric()) widget.onDone();
+    if (await Sec.biometric()) { widget.onDone(); } else if (Sec.bioError.isNotEmpty && mounted) { setState(() => msg = Sec.bioError); }
   }
 
   Future<void> submit() async {
@@ -321,7 +330,11 @@ class _SecurityTabState extends State<SecurityTab> {
     refresh();
   }
 
+  int grace = 60;
+  bool bioOn = true;
   Future<void> refresh() async {
+    grace = await Sec.grace();
+    bioOn = await Sec.bioEnabled();
     final e = await Sec.events();
     final l = await Store.get('last_check');
     if (mounted) setState(() { ev = e; last = l?.substring(0, 16) ?? '-'; });
@@ -329,6 +342,13 @@ class _SecurityTabState extends State<SecurityTab> {
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(12), children: [
+        Card(child: Column(children: [
+          SwitchListTile(title: const Text('فتح بالبصمة (مع الرقم السري كبديل)'), value: bioOn, onChanged: (v) async { await Sec.setBio(v); setState(() => bioOn = v); }),
+          ListTile(title: const Text('القفل التلقائي بعد الخروج من التطبيق'), trailing: DropdownButton<int>(value: [-1, 0, 30, 60, 300].contains(grace) ? grace : 60, items: const [
+            DropdownMenuItem(value: -1, child: Text('أبدا')), DropdownMenuItem(value: 0, child: Text('فورا')), DropdownMenuItem(value: 30, child: Text('30 ثانية')),
+            DropdownMenuItem(value: 60, child: Text('دقيقة')), DropdownMenuItem(value: 300, child: Text('5 دقايق'))], onChanged: (v) async { if (v == null) return; await Sec.setGrace(v); setState(() => grace = v); })),
+          const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 12), child: Text('حجب لقطات الشاشة والغلاف بيفضلوا شغالين. "أبدا" بيسيب التطبيق مفتوح لحد ما تقفله بنفسك.', style: TextStyle(color: Colors.grey))),
+        ])),
         Card(child: ListTile(title: const Text('آخر فحص للمستودع'), subtitle: Text(last), trailing: FilledButton(onPressed: busy ? null : () async { setState(() => busy = true); await runChecks(); await refresh(); setState(() => busy = false); }, child: const Text('افحص الآن')))),
         const Card(child: Padding(padding: EdgeInsets.all(12), child: Text('الفحص بيشتغل في الخلفية كل 15 دقيقة تقريبا: بيقارن القايمة وملفات التشغيل وحسابات الـ commits، وبيقرا تنبيهات حارس المستودع.'))),
         for (final e in ev)
