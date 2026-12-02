@@ -101,6 +101,23 @@ Future<int> ccPoll() async {
 
 const _label = {'sending': 'بيتبعت', 'sent': 'اتبعت، مستني الرد', 'working': 'شغال عليه', 'needs_approval': 'محتاج موافقتك', 'done': 'خلص', 'failed': 'فشل', 'not_configured': 'مش متضبط'};
 
+Future<String> ccTest() async {
+  final c = await _cfg();
+  if (c == null) return 'فشل: المستودع أو التوكن ناقص. اكتب المستودع بالشكل owner/name';
+  try {
+    final r = await http.get(Uri.parse('https://api.github.com/repos/${c['repo']}'), headers: _h(c['token']!)).timeout(const Duration(seconds: 20));
+    if (r.statusCode == 401) return 'فشل: التوكن غلط أو منتهي';
+    if (r.statusCode == 404) return 'فشل: المستودع مش موجود أو التوكن مش ليه صلاحية عليه';
+    if (r.statusCode != 200) return 'فشل: GitHub رد ${r.statusCode}';
+    final j = jsonDecode(r.body);
+    if (j['private'] != true) return 'تحذير: المستودع ده مش خاص. استخدم مستودع خاص';
+    if (j['permissions']?['push'] != true) return 'فشل: التوكن للقراءة بس. لازم Contents: Read and write';
+    return 'تمام: متصل بـ ${c['repo']} والكتابة شغالة';
+  } catch (e) {
+    return 'فشل: مفيش اتصال بالإنترنت';
+  }
+}
+
 final FlutterTts _tts = FlutterTts();
 Future<void> speak(String t) async {
   await _tts.stop();
@@ -130,6 +147,7 @@ class _ControlTabState extends State<ControlTab> {
   List<dynamic> reqs = [];
   String domain = 'عام';
   String msg = '';
+  String setup = '';
   bool configured = false;
   Timer? timer;
   Map<String, dynamic>? score;
@@ -170,16 +188,34 @@ class _ControlTabState extends State<ControlTab> {
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(12), children: [
         ExpansionTile(
           initiallyExpanded: !configured,
-          title: Text(configured ? 'القناة الخاصة: متضبطة' : 'اضبط القناة الخاصة'),
+          title: Text(configured ? 'القناة الخاصة: متضبطة (التوكن محفوظ)' : 'اضبط القناة الخاصة'),
           children: [
             const Padding(padding: EdgeInsets.all(8), child: Text('اكتب اسم المستودع الخاص (owner/name) وتوكن GitHub محدد على المستودع ده بس (Contents قراءة وكتابة). بيتحفظوا مشفرين على الموبايل. الطلبات والردود بتعدي على المستودع ده بس، ومحدش غيرك يشوفها.')),
             Padding(padding: const EdgeInsets.all(8), child: TextField(controller: repo, decoration: const InputDecoration(labelText: 'المستودع الخاص', hintText: 'z8180/forge-inbox', border: OutlineInputBorder()))),
             Padding(padding: const EdgeInsets.all(8), child: TextField(controller: tok, obscureText: true, decoration: const InputDecoration(labelText: 'التوكن', border: OutlineInputBorder()))),
             Padding(padding: const EdgeInsets.all(8), child: Row(children: [
-              FilledButton(onPressed: () async { await Store.set('cc_repo', repo.text.trim()); if (tok.text.isNotEmpty) await Store.set('cc_token', tok.text.trim()); tok.clear(); await load(); setState(() => msg = 'اتحفظ'); }, child: const Text('احفظ')),
+              FilledButton(onPressed: () async {
+                final rp = repo.text.trim();
+                final tk = tok.text.trim();
+                if (!RegExp(r'^[\w.-]+/[\w.-]+$').hasMatch(rp)) { setState(() => setup = 'غلط: المستودع لازم يبقى owner/name زي z8180/forge-inbox'); return; }
+                setState(() => setup = 'بيحفظ...');
+                try {
+                  await Store.set('cc_repo', rp);
+                  if (tk.isNotEmpty) await Store.set('cc_token', tk);
+                  tok.clear();
+                } catch (e) { setState(() => setup = 'فشل الحفظ على الموبايل'); return; }
+                if (await Store.get('cc_token') == null) { setState(() => setup = 'اتحفظ المستودع، لسه التوكن ناقص'); await load(); return; }
+                setState(() => setup = 'اتحفظ. بيختبر الاتصال...');
+                await load();
+                final t = await ccTest();
+                if (mounted) setState(() => setup = 'اتحفظ. $t');
+              }, child: const Text('احفظ واختبر')),
               const SizedBox(width: 8),
-              TextButton(onPressed: () async { await Store.del('cc_token'); await Store.del('cc_repo'); repo.clear(); await load(); }, child: const Text('امسح')),
+              OutlinedButton(onPressed: () async { setState(() => setup = 'بيختبر...'); final t = await ccTest(); if (mounted) setState(() => setup = t); }, child: const Text('اختبر الاتصال')),
+              const SizedBox(width: 8),
+              TextButton(onPressed: () async { await Store.del('cc_token'); await Store.del('cc_repo'); repo.clear(); await load(); setState(() => setup = 'اتمسح'); }, child: const Text('امسح')),
             ])),
+            if (setup.isNotEmpty) Padding(padding: const EdgeInsets.all(8), child: Text(setup, style: TextStyle(fontWeight: FontWeight.bold, color: setup.contains('فشل') || setup.contains('غلط') || setup.contains('تحذير') || setup.contains('ناقص') ? Colors.redAccent : Colors.green))),
           ],
         ),
         if (score != null) Card(child: ListTile(
