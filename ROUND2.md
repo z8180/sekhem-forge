@@ -135,3 +135,10 @@ scene_mission.py: framing/moon fixes pending; test harness added (RENDER_ONLY en
 ## 2026-12-02 23:46 EET
 - MuseTalk Kaggle attempts closed (v2-v7). Final diagnosis: Kaggle image is Python 3.13; torch+torchvision pairs with py3.13 wheels start at torch 2.6; mmcv prebuilt wheels stop at torch ~2.5 (and mim itself needed a setuptools fix). Source builds fail. Dependency wall is structural, not fixable by pinning.
 - COLAB PLAN (tomorrow): Colab runs Python 3.12, where torch 2.4.1 cp312 wheels exist and mmcv 2.2.0 has cu121/torch2.4 prebuilt wheels via mim. Kernel script needs one change: torch pin 2.4.1/0.19.1/2.4.1 + cu121 index (already documented in kaggle/shots/musetalk_kernel.py history).
+
+## Dec 3 midday update
+- MuseTalk ported to Colab (colab/musetalk_test.ipynb, py3.12 + torch 2.4.1/cu121). Run all triggered 12:30 PM.
+- Colab free GPU pool exhausted at 12:41 PM ("No backend with GPU available"); CPU fallback declined (inference not viable). Retrying every ~15 min.
+- Lightning AI: signups reopened, but Google OAuth requires device verification on the user's phone. User declined; path PARKED per main's instruction. No new sign-ins without explicit OK.
+- Google Flow: 50 daily credits confirmed (refresh 5:12 AM). No spend without parent OK.
+- LatentSync fallback scoped: no MMLab deps, but pins (torch 2.5.1, numpy 1.26, decord) conflict with Kaggle py3.13; viable on Colab py3.12 only. Holding as second fallback.
