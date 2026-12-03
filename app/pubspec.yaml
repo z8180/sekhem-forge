@@ -10,7 +10,7 @@ dependencies:
   http: 1.2.2
   crypto: 3.0.5
   flutter_secure_storage: 9.2.2
-  local_auth: 2.3.0
+  local_auth: 3.0.2
   url_launcher: 6.3.0
   workmanager: 0.5.2
   flutter_tts: 4.0.2
