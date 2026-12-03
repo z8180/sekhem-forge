@@ -43,7 +43,7 @@ jobs:
           print("phash=" + h.hexdigest()[:16])
           PY
       - run: tar --exclude=node_modules --exclude=renders -czf proj.tgz projects
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: proj, path: proj.tgz}
   render:
     needs: prep
@@ -76,7 +76,7 @@ jobs:
       - if: steps.chunkcache.outputs.cache-hit != 'true'
         run: mkdir -p out && for f in projects/*/v*/scene/renders/chunk_*.mp4; do cp "$f" out/; done
       - run: ls -la out/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: "chunks-${{ matrix.range }}", path: out/*.mp4}
   stitch:
     needs: [prep, render]
@@ -98,5 +98,5 @@ jobs:
           for s in projects/*/v*/scene; do ln -sfn "$GITHUB_WORKSPACE/node_modules" $s/node_modules; mkdir -p $s/renders; cp chunks/*.mp4 $s/renders/; done
           python3 vstudio.py make "${{ inputs.spec }}"
           ls -la projects/*/v*/video.mp4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: final, path: projects/**/video.mp4}
