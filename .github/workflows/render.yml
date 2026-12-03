@@ -33,5 +33,5 @@ jobs:
           python3 vstudio.py make "${{ inputs.spec }}"
           echo "render seconds: $(( $(date +%s) - $(cat /tmp/t0) ))"
           nproc; free -g | head -2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: video, path: projects/**/video.mp4}

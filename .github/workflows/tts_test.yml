@@ -13,6 +13,6 @@ jobs:
       - run: pip install torch==2.4.1 torchaudio==2.4.1 'coqui-tts' 'transformers==4.46.3' six click spacy huggingface_hub
       - run: python3 tts/nile.py
         env: {COQUI_TOS_AGREED: "1"}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: {name: tts, path: out/*.wav}

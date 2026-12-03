@@ -43,7 +43,7 @@ jobs:
         run: |
           ffmpeg -y -framerate 24 -i "frames/$(ls frames | head -1 | sed 's/[0-9]*\.png//')%04d.png" -c:v libx264 -pix_fmt yuv420p -crf 18 ${{ inputs.outname }}.mp4
           ls -la ${{ inputs.outname }}.mp4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ${{ inputs.outname }}
