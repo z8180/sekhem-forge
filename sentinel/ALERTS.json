@@ -1,6 +1,12 @@
 {
  "alerts": [
   {
+   "id": "ac8ed74eef45",
+   "ts": 1796272740,
+   "level": "crit",
+   "msg": "push by unknown account dependabot[bot]"
+  },
+  {
    "id": "prop-improve-workflow-permissions",
    "ts": 1796237247,
    "level": "warn",
