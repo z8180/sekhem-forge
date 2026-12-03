@@ -8,7 +8,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: "3.11"}
       - run: pip install torch==2.4.1 torchaudio==2.4.1 'coqui-tts' 'transformers==4.46.3' six click spacy huggingface_hub
       - run: python3 tts/nile.py
