@@ -1,6 +1,18 @@
 {
  "alerts": [
   {
+   "id": "62ecd547eb34",
+   "ts": 1796272977,
+   "level": "crit",
+   "msg": "push by unknown account dependabot[bot]"
+  },
+  {
+   "id": "546d8b43cf26",
+   "ts": 1796272977,
+   "level": "warn",
+   "msg": ".github/workflows/render_parallel.yml modified"
+  },
+  {
    "id": "prop-improve-workflow-permissions",
    "ts": 1796237247,
    "level": "warn",
