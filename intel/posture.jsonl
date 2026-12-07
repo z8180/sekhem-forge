@@ -1,1 +1,2 @@
 {"date": "2026-12-02", "score": 53.2, "HIGH": 0, "MED": 6, "LOW": 31, "INFO": 0, "failing": ["class-CWE-78"]}
+{"date": "2026-12-07", "score": 69.0, "HIGH": 0, "MED": 2, "LOW": 32, "INFO": 0, "failing": ["class-CWE-78"]}
