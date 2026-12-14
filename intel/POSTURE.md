@@ -6,5 +6,6 @@ Score = 100 - 20 per HIGH - 4 per MED - 0.25 per LOW - 15 per failing intel case
 |---|---|---|---|---|---|---|
 | 2026-12-02 | 53.2 | 0 | 6 | 31 | 1 | ########## |
 | 2026-12-07 | 69.0 | 0 | 2 | 32 | 1 | ############# |
+| 2026-12-14 | 69.0 | 0 | 2 | 32 | 1 | ############# |
 
-Change since previous run: +15.8
+Change since previous run: +0.0
