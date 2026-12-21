@@ -65,5 +65,16 @@
    "CVE-2026-90817"
   ],
   "added": "2026-12-02"
+ },
+ {
+  "case": "class-CWE-89",
+  "kind": "class",
+  "cwe": "CWE-89",
+  "detector": "sql-string-building",
+  "ref": [
+   "CVE-2025-46337",
+   "CVE-2026-146857"
+  ],
+  "added": "2026-12-21"
  }
 ]
