@@ -1,6 +1,12 @@
 {
  "alerts": [
   {
+   "id": "0d7fb7f114d1",
+   "ts": 1798688665,
+   "level": "crit",
+   "msg": "push by unknown account dependabot[bot]"
+  },
+  {
    "id": "prop-improve-intel-findings",
    "ts": 1798469240,
    "level": "warn",
